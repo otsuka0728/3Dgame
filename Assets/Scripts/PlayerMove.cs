@@ -143,6 +143,25 @@ public class PlayerMove : MonoBehaviour
         Debug.Log("回復アイテムゲット！スピードが戻った！");
     }
 
+    public void DereaseScore(int penalty)
+    {
+        //ゲーム終了後ならなにもしない
+        if(isGameActive == false) return;
+
+        //スコアを減らす
+        totalScore -= penalty;
+
+        //もしスコアがマイナスになったら、0に戻してあげる
+        if (totalScore < 0)
+        {
+            totalScore = 0;
+        }
+
+        Debug.Log("爆弾に当たった！スコアが" + penalty + "減った！");
+
+        scoreText.text="Score:"+totalScore.ToString();
+    }
+
     public void RetryGame()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
