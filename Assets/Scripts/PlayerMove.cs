@@ -2,12 +2,14 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class PlayerMove : MonoBehaviour
 {
     [Header("UI設定")]
     public TextMeshProUGUI scoreText;
     public TextMeshProUGUI timerText;
+    public GameObject resultPanel;
 
     [Header("プレイヤー設定")]
     public float moveSpeed = 5f;
@@ -42,6 +44,11 @@ public class PlayerMove : MonoBehaviour
                 timer = 0;
                 isGameActive = false;
                 Debug.Log("タイムアップ！");
+
+                if(resultPanel != null)
+                {
+                    resultPanel.SetActive(true);
+                }
             }
             //表示されているタイマーを更新する
             UpdateTimerUI();
@@ -134,5 +141,10 @@ public class PlayerMove : MonoBehaviour
         moveSpeed = 5f;
 
         Debug.Log("回復アイテムゲット！スピードが戻った！");
+    }
+
+    public void RetryGame()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }
