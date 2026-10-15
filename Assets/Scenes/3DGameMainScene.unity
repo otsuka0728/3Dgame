@@ -2678,6 +2678,7 @@ MonoBehaviour:
   scoreText: {fileID: 358850731}
   timerText: {fileID: 587235062}
   resultPanel: {fileID: 1093904758}
+  retryButton: {fileID: 324775773}
   controlType: 0
   turnSpeed: 720
   moveSpeed: 5
