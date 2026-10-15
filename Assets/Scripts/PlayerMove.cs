@@ -1,5 +1,5 @@
 // Unity 6.3 (6000.3) / Input System 1.19 向け
-// キーボード（WASD・矢印キー）とコントローラー（左スティック）の両方で操作できる版
+// キーボード（WASD・矢印キー）とコントローラー（左スティック）の両方で操作できる
 // 操作方法は Inspector の「操作タイプ」で切り替え可能
 //   StickDirection : スティック（キー）を倒した方向へ歩く（カメラ基準）
 //   Tank           : 今までのラジコン操作（前後で進む・左右で向きを変える）
@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 
 public class PlayerMove : MonoBehaviour
 {
@@ -22,6 +23,7 @@ public class PlayerMove : MonoBehaviour
     public TextMeshProUGUI scoreText;
     public TextMeshProUGUI timerText;
     public GameObject resultPanel;
+    public GameObject retryButton;
 
     [Header("操作設定")]
     public ControlType controlType = ControlType.StickDirection;
@@ -104,6 +106,7 @@ public class PlayerMove : MonoBehaviour
                 if (resultPanel != null)
                 {
                     resultPanel.SetActive(true);
+                    EventSystem.current.SetSelectedGameObject(retryButton);
                 }
             }
             //表示されているタイマーを更新する
