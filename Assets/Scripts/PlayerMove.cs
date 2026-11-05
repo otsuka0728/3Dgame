@@ -42,6 +42,16 @@ public class PlayerMove : MonoBehaviour
     public int carriedTreasure = 0; // 今持っているお宝（陣地に持ち帰ると得点になる）
     public float minSpeed = 1.5f;
 
+    [Header("ぶつかり設定")]
+    [Tooltip("ほかのプレイヤーとぶつかったときに減る所持の点数")]
+    public int bumpPenalty = 3;
+    [Tooltip("一度ぶつかったら、この秒数は減らない（くっついたまま何度も減らないように）")]
+    public float bumpCooldown = 1.0f;
+    [Tooltip("この速さより弱くふれただけなら、ぶつかったことにしない")]
+    public float bumpMinSpeed = 1.0f;
+
+    private float lastBumpTime = -999f;
+
     private Rigidbody rb;
     private Animator anim;
 
@@ -302,6 +312,30 @@ public class PlayerMove : MonoBehaviour
         }
 
         Debug.Log("爆弾に当たった！所持が" + penalty + "減った！");
+
+        UpdateCarryUI();
+    }
+
+    // ほかのプレイヤーとぶつかったら、自分の所持が bumpPenalty 点減る（2人ともそれぞれ減る）
+    void OnCollisionEnter(Collision collision)
+    {
+        if (IsGameActive == false) return;
+
+        PlayerMove other = collision.gameObject.GetComponent<PlayerMove>();
+        if (other == null) return;
+
+        // そっとふれただけのときは数えない
+        if (collision.relativeVelocity.magnitude < bumpMinSpeed) return;
+
+        // ぶつかったばかりなら数えない
+        if (Time.time - lastBumpTime < bumpCooldown) return;
+        lastBumpTime = Time.time;
+
+        if (carriedTreasure <= 0) return;
+
+        int lost = Mathf.Min(bumpPenalty, carriedTreasure);
+        carriedTreasure -= lost;
+        Debug.Log($"{playerIndex + 1}P が {other.playerIndex + 1}P とぶつかった！所持が{lost}減った（のこり{carriedTreasure}）");
 
         UpdateCarryUI();
     }
