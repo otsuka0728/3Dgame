@@ -41,6 +41,11 @@ public class PlayerMove : MonoBehaviour
     public float rotationSpeed = 2f; // ←Tank用：キャラクターが振り向くスピード
     public int carriedTreasure = 0; // 今持っているお宝（陣地に持ち帰ると得点になる）
     public float minSpeed = 1.5f;
+    [Tooltip("所持の点数1点につき、スピードがどれだけ下がるか")]
+    public float slowPerPoint = 0.2f;
+
+    // 回復アイテムで「重さを感じなくなった」点数（この分は遅くならない）
+    private int lightPoints = 0;
 
     [Header("ぶつかり設定")]
     [Tooltip("ほかのプレイヤーとぶつかったときに減る所持の点数")]
@@ -242,23 +247,28 @@ public class PlayerMove : MonoBehaviour
         return Mathf.Abs(moveX) > 0.01f || Mathf.Abs(moveZ) > 0.01f;
     }
 
-    public void AddTreasure(int score, float weight)
+    public void AddTreasure(int score)
     {
         //タイムアップしたら、お宝に触れても拾えないようにする
         if (IsGameActive == false) return;
 
         // まだ得点にはならない。陣地に持ち帰るまで「所持」として持つ
         carriedTreasure += score;
-        moveSpeed -= weight;
-
-        if (moveSpeed < minSpeed)
-        {
-            moveSpeed = minSpeed;
-        }
+        UpdateSpeed();
 
         Debug.Log($"お宝ゲット！所持:{carriedTreasure}/現在のスピード:{moveSpeed}");
 
         UpdateCarryUI();
+    }
+
+    // 今の所持の点数からスピードを決める（点数が多いほど遅い。減れば速くなる）
+    private void UpdateSpeed()
+    {
+        // 所持が減ったら、回復アイテムで軽くなった分もそれ以上は残さない
+        if (lightPoints > carriedTreasure) lightPoints = carriedTreasure;
+
+        int heavyPoints = carriedTreasure - lightPoints;
+        moveSpeed = Mathf.Max(minSpeed, startMoveSpeed - heavyPoints * slowPerPoint);
     }
 
     // 陣地に入ったときに呼ばれる：所持しているお宝を得点にして、スピードを元に戻す
@@ -273,7 +283,8 @@ public class PlayerMove : MonoBehaviour
         }
 
         carriedTreasure = 0;
-        moveSpeed = startMoveSpeed;
+        lightPoints = 0;
+        UpdateSpeed();
 
         UpdateCarryUI();
     }
@@ -291,8 +302,10 @@ public class PlayerMove : MonoBehaviour
         //タイムアップしていたら回復できないようにする
         if (IsGameActive == false) return;
 
-        // 5f の直書きをやめて、ゲーム開始時のスピードに戻す
-        moveSpeed = startMoveSpeed;
+        // 今持っている分は重さを感じなくなる（ゲーム開始時のスピードに戻る）
+        // このあと拾った分は、また重くなる
+        lightPoints = carriedTreasure;
+        UpdateSpeed();
 
         Debug.Log("回復アイテムゲット！スピードが戻った！");
     }
@@ -310,6 +323,9 @@ public class PlayerMove : MonoBehaviour
         {
             carriedTreasure = 0;
         }
+
+        // 所持が減った分、スピードも上がる
+        UpdateSpeed();
 
         Debug.Log("爆弾に当たった！所持が" + penalty + "減った！");
 
@@ -335,6 +351,7 @@ public class PlayerMove : MonoBehaviour
 
         int lost = Mathf.Min(bumpPenalty, carriedTreasure);
         carriedTreasure -= lost;
+        UpdateSpeed();
         Debug.Log($"{playerIndex + 1}P が {other.playerIndex + 1}P とぶつかった！所持が{lost}減った（のこり{carriedTreasure}）");
 
         UpdateCarryUI();

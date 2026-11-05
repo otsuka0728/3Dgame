@@ -1,6 +1,6 @@
 // お宝：プレイヤーが触れると「所持」になる（陣地に持ち帰ると得点）
-// 種類ごとに得点と重さがちがう。得点が高いお宝ほど重くて、スピードが大きく下がる
-//   金貨 1点 / 宝石 3点 / 王冠 5点 / 宝箱 10点
+// 種類ごとに得点がちがう。スピードは「所持の点数」で決まるので、点が高いお宝ほど遅くなる
+//   金貨 1点 / 宝石 3点 / 王冠 5点 / 宝箱 10点（遅くなり方は PlayerMove の slowPerPoint）
 // 一目でお宝と分かるように、見た目（Model）を宙に浮かせてくるくる回す
 
 using UnityEngine;
@@ -18,7 +18,6 @@ public class Treasure : MonoBehaviour
     [Header("お宝の設定")]
     public TreasureType type = TreasureType.Coin;
     public int scoreValue = 1;   // プレイヤーに渡す得点
-    public float weight = 1.0f;  // プレイヤーに渡す重さ（速度低下用）
 
     [Header("見た目の動き（目立たせる）")]
     [Tooltip("回したり浮かせたりする見た目のオブジェクト")]
@@ -94,8 +93,8 @@ public class Treasure : MonoBehaviour
             {
                 Debug.Log($"{playerScript.playerIndex + 1}P が{GetTypeName()}をゲット！（{scoreValue}点）");
 
-                // このお宝のスコア(scoreValue)と重さ(weight)をプレイヤーに渡す！
-                playerScript.AddTreasure(scoreValue, weight);
+                // このお宝のスコア(scoreValue)をプレイヤーに渡す！（スピードはプレイヤー側で計算）
+                playerScript.AddTreasure(scoreValue);
             }
 
             // スコアを渡し終わったので、このお宝自身をゲームから消去する
