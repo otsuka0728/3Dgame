@@ -29723,6 +29723,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bomb
   damageAmount: 5
+  explosionEffect: {fileID: 3474029122008196815, guid: 11ad2e24142230f4e8d00cd9390a8287, type: 3}
   walkSpeed: 1.5
   chaseSpeed: 2.5
   chaseRange: 3.5

@@ -11,6 +11,9 @@ public class Bomb : MonoBehaviour
     //Inspecterから「減らすスコアの量」が自由に変更できる
     public int damageAmount = 5;
 
+    [Tooltip("プレイヤーに当たったときに出す爆発エフェクト")]
+    public GameObject explosionEffect;
+
     [Header("歩き回る設定")]
     [Tooltip("歩く速さ")]
     public float walkSpeed = 1.5f;
@@ -220,6 +223,12 @@ public class Bomb : MonoBehaviour
                 //PlayerMoveのDecreaseScore(スコアを減らす)を呼ぶ
                 //減らす量を(damageAmount)をカッコに入れて渡す
                 playerScript.DereaseScore(damageAmount);
+            }
+
+            //爆発エフェクトを出す（エフェクトは自分で消える）
+            if (explosionEffect != null)
+            {
+                Instantiate(explosionEffect, transform.position, Quaternion.identity);
             }
 
             //爆発して消える
