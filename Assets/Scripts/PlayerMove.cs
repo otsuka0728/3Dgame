@@ -20,7 +20,7 @@ public class PlayerMove : MonoBehaviour
     }
 
     [Header("UI設定")]
-    public TextMeshProUGUI scoreText;
+    // 得点・所持の表示は GameManager が担当する
     public TextMeshProUGUI timerText;
     public GameObject resultPanel;
     public GameObject retryButton;
@@ -33,7 +33,7 @@ public class PlayerMove : MonoBehaviour
     [Header("プレイヤー設定")]
     public float moveSpeed = 5f;
     public float rotationSpeed = 2f; // ←Tank用：キャラクターが振り向くスピード
-    public int totalScore = 0;
+    public int carriedTreasure = 0; // 今持っているお宝（陣地に持ち帰ると得点になる）
     public float minSpeed = 1.5f;
 
     [Header("ゲームシステム設定")]
@@ -82,8 +82,8 @@ public class PlayerMove : MonoBehaviour
     {
         startMoveSpeed = moveSpeed;
 
-        //ゲーム開始時に、最初のスコア(0)を画面に表示する
-        UpdateScoreUI();
+        //ゲーム開始時に、最初の所持数(0)を画面に表示する
+        UpdateCarryUI();
     }
 
     void Update()
@@ -195,7 +195,8 @@ public class PlayerMove : MonoBehaviour
         //タイムアップしたら、お宝に触れても拾えないようにする
         if (isGameActive == false) return;
 
-        totalScore += score;
+        // まだ得点にはならない。陣地に持ち帰るまで「所持」として持つ
+        carriedTreasure += score;
         moveSpeed -= weight;
 
         if (moveSpeed < minSpeed)
@@ -203,16 +204,33 @@ public class PlayerMove : MonoBehaviour
             moveSpeed = minSpeed;
         }
 
-        Debug.Log($"お宝ゲット！スコア:{totalScore}/現在のスピード:{moveSpeed}");
+        Debug.Log($"お宝ゲット！所持:{carriedTreasure}/現在のスピード:{moveSpeed}");
 
-        UpdateScoreUI();
+        UpdateCarryUI();
     }
 
-    private void UpdateScoreUI()
+    // 陣地に入ったときに呼ばれる：所持しているお宝を得点にして、スピードを元に戻す
+    public void DepositTreasure()
     {
-        if (scoreText != null)
+        if (isGameActive == false) return;
+        if (carriedTreasure <= 0) return;
+
+        if (GameManager.Instance != null)
         {
-            scoreText.text = "Score:" + totalScore.ToString();
+            GameManager.Instance.AddScore(carriedTreasure);
+        }
+
+        carriedTreasure = 0;
+        moveSpeed = startMoveSpeed;
+
+        UpdateCarryUI();
+    }
+
+    private void UpdateCarryUI()
+    {
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.UpdateCarryUI(carriedTreasure);
         }
     }
 
@@ -241,18 +259,18 @@ public class PlayerMove : MonoBehaviour
         //ゲーム終了後ならなにもしない
         if (isGameActive == false) return;
 
-        //スコアを減らす
-        totalScore -= penalty;
+        //持っているお宝を減らす（持ち帰り前のお宝を落とすイメージ）
+        carriedTreasure -= penalty;
 
-        //もしスコアがマイナスになったら、0に戻してあげる
-        if (totalScore < 0)
+        //もしマイナスになったら、0に戻してあげる
+        if (carriedTreasure < 0)
         {
-            totalScore = 0;
+            carriedTreasure = 0;
         }
 
-        Debug.Log("爆弾に当たった！スコアが" + penalty + "減った！");
+        Debug.Log("爆弾に当たった！所持が" + penalty + "減った！");
 
-        UpdateScoreUI();
+        UpdateCarryUI();
     }
 
     public void RetryGame()
