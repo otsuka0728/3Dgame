@@ -1,29 +1,84 @@
+// ãŠå®ï¼šãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãŒè§¦ã‚Œã‚‹ã¨ã€Œæ‰€æŒã€ã«ãªã‚‹ï¼ˆé™£åœ°ã«æŒã¡å¸°ã‚‹ã¨å¾—ç‚¹ï¼‰
+// ç¨®é¡ã”ã¨ã«å¾—ç‚¹ã¨é‡ã•ãŒã¡ãŒã†ã€‚å¾—ç‚¹ãŒé«˜ã„ãŠå®ã»ã©é‡ãã¦ã€ã‚¹ãƒ”ãƒ¼ãƒ‰ãŒå¤§ããä¸‹ãŒã‚‹
+//   é‡‘è²¨ 1ç‚¹ / å®çŸ³ 3ç‚¹ / ç‹å†  5ç‚¹ / å®ç®± 10ç‚¹
+// ä¸€ç›®ã§ãŠå®ã¨åˆ†ã‹ã‚‹ã‚ˆã†ã«ã€è¦‹ãŸç›®ï¼ˆModelï¼‰ã‚’å®™ã«æµ®ã‹ã›ã¦ãã‚‹ãã‚‹å›ã™
+
 using UnityEngine;
 
 public class Treasure : MonoBehaviour
 {
-    [Header("‚¨•ó‚Ìİ’è")]
-    public int scoreValue = 1;   // ƒvƒŒƒCƒ„[‚É“n‚·“¾“_
-    public float weight = 1.0f;  // ƒvƒŒƒCƒ„[‚É“n‚·d‚³i‘¬“x’á‰º—pj
+    public enum TreasureType
+    {
+        Coin,  // é‡‘è²¨
+        Gem,   // å®çŸ³
+        Crown, // ç‹å† 
+        Chest  // å®ç®±
+    }
 
-    // ‰½‚©‚ª‚±‚Ì‚¨•ó‚Ì”»’èiƒZƒ“ƒT[j‚É“ü‚Á‚Ä‚«‚½‚çŒÄ‚Î‚ê‚éˆ—
+    [Header("ãŠå®ã®è¨­å®š")]
+    public TreasureType type = TreasureType.Coin;
+    public int scoreValue = 1;   // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«æ¸¡ã™å¾—ç‚¹
+    public float weight = 1.0f;  // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«æ¸¡ã™é‡ã•ï¼ˆé€Ÿåº¦ä½ä¸‹ç”¨ï¼‰
+
+    [Header("è¦‹ãŸç›®ã®å‹•ãï¼ˆç›®ç«‹ãŸã›ã‚‹ï¼‰")]
+    [Tooltip("å›ã—ãŸã‚Šæµ®ã‹ã›ãŸã‚Šã™ã‚‹è¦‹ãŸç›®ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ")]
+    public Transform model;
+    [Tooltip("1ç§’ã‚ãŸã‚Šã«å›ã‚‹è§’åº¦")]
+    public float spinSpeed = 90f;
+    [Tooltip("ä¸Šä¸‹ã«ã‚†ã‚Œã‚‹é«˜ã•")]
+    public float bobHeight = 0.08f;
+    [Tooltip("ä¸Šä¸‹ã«ã‚†ã‚Œã‚‹é€Ÿã•")]
+    public float bobSpeed = 2.5f;
+
+    private Vector3 modelStartPos;
+    private float bobOffset;
+
+    void Start()
+    {
+        if (model != null) modelStartPos = model.localPosition;
+        // ãŠå®ã”ã¨ã«ã‚†ã‚Œã‚‹ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚’ãšã‚‰ã™ï¼ˆå…¨éƒ¨ãã‚ã†ã¨ä¸è‡ªç„¶ãªã®ã§ï¼‰
+        bobOffset = Random.Range(0f, Mathf.PI * 2f);
+    }
+
+    void Update()
+    {
+        if (model == null) return;
+
+        model.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
+        model.localPosition = modelStartPos + Vector3.up * (Mathf.Sin(Time.time * bobSpeed + bobOffset) * bobHeight);
+    }
+
+    // ç¨®é¡ã®åå‰ï¼ˆãƒ­ã‚°è¡¨ç¤ºç”¨ï¼‰
+    public string GetTypeName()
+    {
+        switch (type)
+        {
+            case TreasureType.Gem: return "å®çŸ³";
+            case TreasureType.Crown: return "ç‹å† ";
+            case TreasureType.Chest: return "å®ç®±";
+            default: return "é‡‘è²¨";
+        }
+    }
+
+    // ä½•ã‹ãŒã“ã®ãŠå®ã®åˆ¤å®šï¼ˆã‚»ãƒ³ã‚µãƒ¼ï¼‰ã«å…¥ã£ã¦ããŸã‚‰å‘¼ã°ã‚Œã‚‹å‡¦ç†
     private void OnTriggerEnter(Collider other)
     {
-        // ‚à‚µG‚ê‚Ä‚«‚½‘Šè‚Ìƒ^ƒO‚ª "Player" ‚¾‚Á‚½‚ç
+        // ã‚‚ã—è§¦ã‚Œã¦ããŸç›¸æ‰‹ã®ã‚¿ã‚°ãŒ "Player" ã ã£ãŸã‚‰
         if (other.CompareTag("Player"))
         {
-            // G‚ê‚Ä‚«‚½‘Šèiotherj‚©‚çuPlayerMovev‚Æ‚¢‚¤ƒm[ƒgiƒXƒNƒŠƒvƒgj‚ğ’T‚µ‚Äæ“¾‚·‚é
+            // è§¦ã‚Œã¦ããŸç›¸æ‰‹ï¼ˆotherï¼‰ã‹ã‚‰ã€ŒPlayerMoveã€ã¨ã„ã†ãƒãƒ¼ãƒˆï¼ˆã‚¹ã‚¯ãƒªãƒ—ãƒˆï¼‰ã‚’æ¢ã—ã¦å–å¾—ã™ã‚‹
             PlayerMove playerScript = other.GetComponent<PlayerMove>();
 
-            // ‚à‚µ‘Šè‚ª‚¿‚á‚ñ‚Æ PlayerMove ‚ğ‚Á‚Ä‚¢‚½‚ç
+            // ã‚‚ã—ç›¸æ‰‹ãŒã¡ã‚ƒã‚“ã¨ PlayerMove ã‚’æŒã£ã¦ã„ãŸã‚‰
             if (playerScript != null)
             {
-                // PlayerMove‚Ì’†‚Éì‚Á‚½uAddTreasurev‚Æ‚¢‚¤ƒŒƒVƒsiŠÖ”j‚ğŒÄ‚Ño‚µ‚ÄA
-                // ‚±‚ÌƒRƒCƒ“‚ÌƒXƒRƒA(scoreValue)‚Æd‚³(weight)‚ğƒvƒŒƒCƒ„[‚É“n‚·I
+                Debug.Log($"{playerScript.playerIndex + 1}P ãŒ{GetTypeName()}ã‚’ã‚²ãƒƒãƒˆï¼ï¼ˆ{scoreValue}ç‚¹ï¼‰");
+
+                // ã“ã®ãŠå®ã®ã‚¹ã‚³ã‚¢(scoreValue)ã¨é‡ã•(weight)ã‚’ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«æ¸¡ã™ï¼
                 playerScript.AddTreasure(scoreValue, weight);
             }
 
-            // ƒXƒRƒA‚ğ“n‚µI‚í‚Á‚½‚Ì‚ÅA‚±‚Ì‚¨•ó©g‚ğƒQ[ƒ€‚©‚çÁ‹‚·‚é
+            // ã‚¹ã‚³ã‚¢ã‚’æ¸¡ã—çµ‚ã‚ã£ãŸã®ã§ã€ã“ã®ãŠå®è‡ªèº«ã‚’ã‚²ãƒ¼ãƒ ã‹ã‚‰æ¶ˆå»ã™ã‚‹
             Destroy(gameObject);
         }
     }
