@@ -3,13 +3,11 @@
 // 操作方法は Inspector の「操作タイプ」で切り替え可能
 //   StickDirection : スティック（キー）を倒した方向へ歩く（カメラ基準）
 //   Tank           : 今までのラジコン操作（前後で進む・左右で向きを変える）
+// 2人対戦：Inspector の「使う入力機器」で、キーボードかコントローラーかを選ぶ
+// タイマー・得点・勝敗は GameManager が担当する
 
 using UnityEngine;
 using UnityEngine.InputSystem;
-using TMPro;
-using UnityEngine.UI;
-using UnityEngine.SceneManagement;
-using UnityEngine.EventSystems;
 
 public class PlayerMove : MonoBehaviour
 {
@@ -19,11 +17,19 @@ public class PlayerMove : MonoBehaviour
         Tank            // ラジコン操作
     }
 
-    [Header("UI設定")]
-    // 得点・所持の表示は GameManager が担当する
-    public TextMeshProUGUI timerText;
-    public GameObject resultPanel;
-    public GameObject retryButton;
+    public enum InputDeviceType
+    {
+        Keyboard, // キーボード（WASD・矢印キー）
+        Gamepad   // コントローラー（PS5など）
+    }
+
+    [Header("対戦設定")]
+    [Tooltip("0 = 1P、1 = 2P")]
+    public int playerIndex = 0;
+    [Tooltip("このプレイヤーが使う入力機器")]
+    public InputDeviceType inputDevice = InputDeviceType.Keyboard;
+    [Tooltip("コントローラーのとき、何番目につないだものを使うか（0 = 1台目）")]
+    public int gamepadNumber = 0;
 
     [Header("操作設定")]
     public ControlType controlType = ControlType.StickDirection;
@@ -36,17 +42,21 @@ public class PlayerMove : MonoBehaviour
     public int carriedTreasure = 0; // 今持っているお宝（陣地に持ち帰ると得点になる）
     public float minSpeed = 1.5f;
 
-    [Header("ゲームシステム設定")]
-    public float timer = 30.0f;
-    public bool isGameActive = true;
-
     private Rigidbody rb;
     private Animator anim;
 
     // 入力まわり
     private InputAction moveAction;   // 「Move」アクション（WASD・矢印キー・左スティックがまとめて入っている）
+    private InputActionAsset myActions; // このプレイヤー専用の入力設定（コピー）
+    private bool hasDevice = true;    // 入力機器がつながっているか
     private Vector2 moveInput;        // 今の入力（-1〜1）
     private float startMoveSpeed;     // 回復アイテム用：最初のスピードを覚えておく
+
+    // ゲーム中かどうかは GameManager に聞く
+    private bool IsGameActive
+    {
+        get { return GameManager.Instance == null || GameManager.Instance.isGameActive; }
+    }
 
     void Awake()
     {
@@ -61,10 +71,13 @@ public class PlayerMove : MonoBehaviour
         {
             moveAction = playerInput.actions.FindAction("Move");
         }
-        // ② 付いていなければ、プロジェクト全体の入力設定（InputSystem_Actions）から取る
+        // ② 付いていなければ、プロジェクト全体の入力設定（InputSystem_Actions）を
+        //    このプレイヤー専用にコピーして、使う入力機器（キーボード or コントローラー）だけに絞る
         else if (InputSystem.actions != null)
         {
-            moveAction = InputSystem.actions.FindAction("Move");
+            myActions = Instantiate(InputSystem.actions);
+            moveAction = myActions.FindAction("Player/Move") ?? myActions.FindAction("Move");
+            AssignDevice();
         }
 
         if (moveAction == null)
@@ -76,6 +89,54 @@ public class PlayerMove : MonoBehaviour
     void OnEnable()
     {
         moveAction?.Enable();
+        // コントローラーを抜き差ししたときに、割り当てをやり直す
+        InputSystem.onDeviceChange += OnDeviceChange;
+    }
+
+    void OnDisable()
+    {
+        moveAction?.Disable();
+        InputSystem.onDeviceChange -= OnDeviceChange;
+    }
+
+    void OnDestroy()
+    {
+        if (myActions != null) Destroy(myActions);
+    }
+
+    // このプレイヤーが使う入力機器を決める
+    private void AssignDevice()
+    {
+        if (myActions == null) return;
+
+        InputDevice device = null;
+        if (inputDevice == InputDeviceType.Keyboard)
+        {
+            device = Keyboard.current;
+        }
+        else if (gamepadNumber < Gamepad.all.Count)
+        {
+            device = Gamepad.all[gamepadNumber];
+        }
+
+        hasDevice = device != null;
+        if (hasDevice)
+        {
+            myActions.devices = new InputDevice[] { device };
+            Debug.Log($"{playerIndex + 1}P の操作：{device.displayName}");
+        }
+        else
+        {
+            Debug.LogWarning($"{playerIndex + 1}P のコントローラーが見つかりません。つなぐと自動で使えるようになります。");
+        }
+    }
+
+    private void OnDeviceChange(InputDevice device, InputDeviceChange change)
+    {
+        if (change == InputDeviceChange.Added || change == InputDeviceChange.Removed)
+        {
+            AssignDevice();
+        }
     }
 
     void Start()
@@ -89,32 +150,13 @@ public class PlayerMove : MonoBehaviour
     void Update()
     {
         // 入力は毎フレーム Update で読む（キーボードでもスティックでも同じ書き方でOK）
-        moveInput = moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
+        moveInput = (moveAction != null && hasDevice) ? moveAction.ReadValue<Vector2>() : Vector2.zero;
     }
 
     void FixedUpdate()
     {
-        if (isGameActive == true)
-        {
-            timer -= Time.fixedDeltaTime;
-            if (timer <= 0)
-            {
-                timer = 0;
-                isGameActive = false;
-                Debug.Log("タイムアップ！");
-
-                if (resultPanel != null)
-                {
-                    resultPanel.SetActive(true);
-                    EventSystem.current.SetSelectedGameObject(retryButton);
-                }
-            }
-            //表示されているタイマーを更新する
-            UpdateTimerUI();
-        }
-
-        //↓タイムアップ後(スイッチがOFF)は動けないようにする
-        if (isGameActive == false)
+        //↓タイムアップ後は動けないようにする
+        if (IsGameActive == false)
         {
             // 横すべりしないように止める（落下だけは残す）
             rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
@@ -193,7 +235,7 @@ public class PlayerMove : MonoBehaviour
     public void AddTreasure(int score, float weight)
     {
         //タイムアップしたら、お宝に触れても拾えないようにする
-        if (isGameActive == false) return;
+        if (IsGameActive == false) return;
 
         // まだ得点にはならない。陣地に持ち帰るまで「所持」として持つ
         carriedTreasure += score;
@@ -212,12 +254,12 @@ public class PlayerMove : MonoBehaviour
     // 陣地に入ったときに呼ばれる：所持しているお宝を得点にして、スピードを元に戻す
     public void DepositTreasure()
     {
-        if (isGameActive == false) return;
+        if (IsGameActive == false) return;
         if (carriedTreasure <= 0) return;
 
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.AddScore(carriedTreasure);
+            GameManager.Instance.AddScore(playerIndex, carriedTreasure);
         }
 
         carriedTreasure = 0;
@@ -230,23 +272,14 @@ public class PlayerMove : MonoBehaviour
     {
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.UpdateCarryUI(carriedTreasure);
-        }
-    }
-
-    private void UpdateTimerUI()
-    {
-        if (timerText != null)
-        {
-            // "F1"と書くと[29.5]のように小数点第一位まできれいに表示してくれる
-            timerText.text = "Time" + timer.ToString("F1");
+            GameManager.Instance.UpdateCarryUI(playerIndex, carriedTreasure);
         }
     }
 
     public void ResetSpeed()
     {
         //タイムアップしていたら回復できないようにする
-        if (isGameActive == false) return;
+        if (IsGameActive == false) return;
 
         // 5f の直書きをやめて、ゲーム開始時のスピードに戻す
         moveSpeed = startMoveSpeed;
@@ -257,7 +290,7 @@ public class PlayerMove : MonoBehaviour
     public void DereaseScore(int penalty)
     {
         //ゲーム終了後ならなにもしない
-        if (isGameActive == false) return;
+        if (IsGameActive == false) return;
 
         //持っているお宝を減らす（持ち帰り前のお宝を落とすイメージ）
         carriedTreasure -= penalty;
@@ -271,10 +304,5 @@ public class PlayerMove : MonoBehaviour
         Debug.Log("爆弾に当たった！所持が" + penalty + "減った！");
 
         UpdateCarryUI();
-    }
-
-    public void RetryGame()
-    {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }
