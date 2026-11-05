@@ -29656,7 +29656,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.895299, y: -0.00000030269587, z: -1.8304539}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_LocalScale: {x: 0.8, y: 0.8, z: 0.8}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1609867553973725427}
@@ -29723,6 +29723,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bomb
   damageAmount: 5
+  walkSpeed: 1.5
+  chaseSpeed: 2.5
+  chaseRange: 3.5
+  turnSpeed: 360
+  areaMin: {x: -7.6, y: -4.6}
+  areaMax: {x: 7.6, y: 4.6}
+  baseExcludeSize: {x: 2.6, y: 3.6}
+  lookAhead: 0.6
 --- !u!1 &4568807871228870370
 GameObject:
   m_ObjectHideFlags: 0
