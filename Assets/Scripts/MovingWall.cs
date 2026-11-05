@@ -17,6 +17,10 @@ public class MovingWall : MonoBehaviour
     private Rigidbody rb;
     private Vector3 startPos;
 
+    // 動く範囲のはじめと終わり（お宝をこの通り道に湧かせないために使う）
+    public Vector3 PathStart { get { return Application.isPlaying ? startPos : transform.position; } }
+    public Vector3 PathEnd { get { return PathStart + moveOffset; } }
+
     void Awake()
     {
         rb = GetComponent<Rigidbody>();

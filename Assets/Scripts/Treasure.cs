@@ -33,6 +33,26 @@ public class Treasure : MonoBehaviour
     private Vector3 modelStartPos;
     private float bobOffset;
 
+    // 今ステージにあるお宝の数（湧きすぎないように TreasureSpawner が見る）
+    public static int ActiveCount { get; private set; }
+
+    // プレイを始めるたびに数を0に戻す（エディタの設定によっては前の数が残るため）
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetCount()
+    {
+        ActiveCount = 0;
+    }
+
+    void OnEnable()
+    {
+        ActiveCount++;
+    }
+
+    void OnDisable()
+    {
+        ActiveCount--;
+    }
+
     void Start()
     {
         if (model != null) modelStartPos = model.localPosition;

@@ -9852,6 +9852,67 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 271268ed16c707b429b29dc9c8810d12, type: 3}
   m_PrefabInstance: {fileID: 695821709}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &698553706
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 698553708}
+  - component: {fileID: 698553707}
+  m_Layer: 0
+  m_Name: TreasureSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &698553707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 698553706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81ee187c90b93eb4da491b59e02e83a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreasureSpawner
+  entries:
+  - prefab: {fileID: 2958800692541434759, guid: d9c1d26152c8f8c49af3e569eaedc315, type: 3}
+    chance: 50
+  - prefab: {fileID: 7312912309143640679, guid: 104d42e31ebf8a54a8403aa229dee626, type: 3}
+    chance: 30
+  - prefab: {fileID: 3684752436366186647, guid: 1e3ec1e9f1e78cf428433ccf8dc9b0e9, type: 3}
+    chance: 15
+  - prefab: {fileID: 2594360169374568559, guid: 8025cf1e20dbe234cafdc8b3e3d7c861, type: 3}
+    chance: 5
+  spawnInterval: 1.5
+  maxCount: 15
+  areaMin: {x: -7.6, y: -4.6}
+  areaMax: {x: 7.6, y: 4.6}
+  baseExcludeSize: {x: 2.6, y: 3.6}
+  clearRadius: 0.6
+  movingWallMargin: 0.9
+  maxTries: 30
+--- !u!4 &698553708
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 698553706}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &707190307
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -27201,3 +27262,4 @@ SceneRoots:
   - {fileID: 107767108}
   - {fileID: 750072976}
   - {fileID: 280552464}
+  - {fileID: 698553708}
