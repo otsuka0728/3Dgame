@@ -1,7 +1,9 @@
-// お宝を、時間ごとにステージのランダムな場所へ湧かせる
+// お宝やアイテムを、時間ごとにステージのランダムな場所へ湧かせる
 // ・陣地のまわり（壁で囲んだエリア）には湧かない
 // ・壁・障害物・プレイヤー・ほかのお宝・動く壁の通り道とも重ならない場所を探す
-// ・ステージ上のお宝が maxCount 個あるときは湧かない（増えすぎて重くならないように）
+// ・このスポナーが出す物が、合わせて maxCount 個あるときは湧かない（増えすぎて重くならないように）
+// ・種類ごとにも上限（maxOnStage）を付けられる（宝箱は1個まで、など）
+// ※ お宝用と、アイテム（爆弾・回復）用で、このスクリプトを2つ使っている
 
 using UnityEngine;
 
@@ -13,15 +15,17 @@ public class TreasureSpawner : MonoBehaviour
         public GameObject prefab;
         [Tooltip("出やすさ（大きいほどよく出る）")]
         public float chance = 1f;
+        [Tooltip("ステージ上にこの数あるときは、この種類は出さない（0 = 上限なし）")]
+        public int maxOnStage = 0;
     }
 
-    [Header("湧くお宝と出やすさ")]
+    [Header("湧く物と出やすさ")]
     public SpawnEntry[] entries;
 
     [Header("湧き方")]
     [Tooltip("何秒ごとに1つ湧くか")]
     public float spawnInterval = 1.5f;
-    [Tooltip("ステージ上のお宝がこの数あるときは湧かない")]
+    [Tooltip("このスポナーが出す物が、合わせてこの数あるときは湧かない")]
     public int maxCount = 15;
 
     [Header("湧く範囲（床の中）")]
@@ -54,9 +58,6 @@ public class TreasureSpawner : MonoBehaviour
     {
         // ゲームが終わったら湧かない
         if (GameManager.Instance != null && GameManager.Instance.isGameActive == false) return;
-        // 上限まであるときは湧かない（タイマーも進めない）
-        if (Treasure.ActiveCount >= maxCount) return;
-
         timer -= Time.deltaTime;
         if (timer > 0f) return;
         timer = spawnInterval;
@@ -64,9 +65,34 @@ public class TreasureSpawner : MonoBehaviour
         TrySpawn();
     }
 
-    // 1つ湧かせる。置ける場所が見つからなければ、今回はあきらめる
+    // このスポナーが出す物が、今ステージにいくつあるか
+    public int CountAll()
+    {
+        int total = 0;
+        foreach (var e in entries) if (e.prefab != null) total += CountOnStage(e.prefab);
+        return total;
+    }
+
+    // ある種類が、今ステージにいくつあるか
+    private int CountOnStage(GameObject prefab)
+    {
+        Treasure t = prefab.GetComponent<Treasure>();
+        if (t != null)
+        {
+            int n = 0;
+            foreach (var x in FindObjectsByType<Treasure>(FindObjectsSortMode.None)) if (x.type == t.type) n++;
+            return n;
+        }
+        if (prefab.GetComponent<Bomb>() != null) return FindObjectsByType<Bomb>(FindObjectsSortMode.None).Length;
+        if (prefab.GetComponent<SppedItem>() != null) return FindObjectsByType<SppedItem>(FindObjectsSortMode.None).Length;
+        return 0;
+    }
+
+    // 1つ湧かせる。上限まであるときや、置ける場所が見つからなければ、今回はあきらめる
     public bool TrySpawn()
     {
+        if (CountAll() >= maxCount) return false;
+
         GameObject prefab = PickPrefab();
         if (prefab == null) return false;
 
@@ -86,23 +112,30 @@ public class TreasureSpawner : MonoBehaviour
         return false;
     }
 
-    // 出やすさに合わせて、どのお宝を出すか決める
+    // 出やすさに合わせて、どれを出すか決める（上限まである種類は出さない）
     private GameObject PickPrefab()
     {
         if (entries == null || entries.Length == 0) return null;
 
         float total = 0f;
-        foreach (var e in entries) if (e.prefab != null) total += e.chance;
+        GameObject last = null;
+        bool[] canUse = new bool[entries.Length];
+        for (int i = 0; i < entries.Length; i++)
+        {
+            var e = entries[i];
+            canUse[i] = e.prefab != null && (e.maxOnStage <= 0 || CountOnStage(e.prefab) < e.maxOnStage);
+            if (canUse[i]) { total += e.chance; last = e.prefab; }
+        }
         if (total <= 0f) return null;
 
         float r = Random.Range(0f, total);
-        foreach (var e in entries)
+        for (int i = 0; i < entries.Length; i++)
         {
-            if (e.prefab == null) continue;
-            r -= e.chance;
-            if (r <= 0f) return e.prefab;
+            if (!canUse[i]) continue;
+            r -= entries[i].chance;
+            if (r <= 0f) return entries[i].prefab;
         }
-        return entries[entries.Length - 1].prefab;
+        return last;
     }
 
     // その場所に置けるか調べる

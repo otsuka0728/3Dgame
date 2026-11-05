@@ -7516,6 +7516,9 @@ MonoBehaviour:
   rotationSpeed: 150
   carriedTreasure: 0
   minSpeed: 1
+  bumpPenalty: 3
+  bumpCooldown: 1
+  bumpMinSpeed: 1
 --- !u!1001 &532586138
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9884,12 +9887,16 @@ MonoBehaviour:
   entries:
   - prefab: {fileID: 2958800692541434759, guid: d9c1d26152c8f8c49af3e569eaedc315, type: 3}
     chance: 50
+    maxOnStage: 0
   - prefab: {fileID: 7312912309143640679, guid: 104d42e31ebf8a54a8403aa229dee626, type: 3}
     chance: 30
+    maxOnStage: 4
   - prefab: {fileID: 3684752436366186647, guid: 1e3ec1e9f1e78cf428433ccf8dc9b0e9, type: 3}
     chance: 15
+    maxOnStage: 2
   - prefab: {fileID: 2594360169374568559, guid: 8025cf1e20dbe234cafdc8b3e3d7c861, type: 3}
     chance: 5
+    maxOnStage: 1
   spawnInterval: 1.5
   maxCount: 15
   areaMin: {x: -7.6, y: -4.6}
@@ -10480,6 +10487,9 @@ MonoBehaviour:
   rotationSpeed: 150
   carriedTreasure: 0
   minSpeed: 1
+  bumpPenalty: 3
+  bumpCooldown: 1
+  bumpMinSpeed: 1
 --- !u!54 &750072972
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -20489,7 +20499,7 @@ MonoBehaviour:
   resultText: {fileID: 113997678}
   retryButton: {fileID: 324775773}
   playerCount: 2
-  timer: 30
+  timer: 60
   isGameActive: 1
   scores: 
 --- !u!4 &1489883610

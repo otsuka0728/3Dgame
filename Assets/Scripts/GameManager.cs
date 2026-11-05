@@ -22,7 +22,7 @@ public class GameManager : MonoBehaviour
 
     [Header("ゲーム設定")]
     public int playerCount = 2;
-    public float timer = 30.0f;
+    public float timer = 60.0f;
     public bool isGameActive = true;
 
     [Header("得点（陣地に持ち帰って確定した得点）")]
