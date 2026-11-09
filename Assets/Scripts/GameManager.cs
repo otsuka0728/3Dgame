@@ -20,6 +20,14 @@ public class GameManager : MonoBehaviour
     public TextMeshProUGUI resultText;
     public GameObject retryButton;
 
+    [Header("表示の書き方（{0}=何P、{1}=数）")]
+    [Tooltip("得点の書き方。例：「{0}P 得点：{1}」→「1P 得点：12」、「{1}」→「12」")]
+    public string scoreFormat = "{0}P 得点：{1}";
+    [Tooltip("所持の書き方。例：「{0}P 所持：{1}」→「1P 所持：3」、「×{1}」→「×3」")]
+    public string carryFormat = "{0}P 所持：{1}";
+    [Tooltip("タイマーの書き方（{0}=残り秒・小数あり、{1}=残り秒・切り上げの整数）。例：「Time{0:F1}」「{1}」")]
+    public string timerFormat = "Time{0:F1}";
+
     [Header("ゲーム設定")]
     public int playerCount = 2;
     public float timer = 60.0f;
@@ -113,7 +121,7 @@ public class GameManager : MonoBehaviour
     {
         if (carryTexts != null && playerIndex < carryTexts.Length && carryTexts[playerIndex] != null)
         {
-            carryTexts[playerIndex].text = (playerIndex + 1) + "P 所持：" + carried;
+            carryTexts[playerIndex].text = string.Format(carryFormat, playerIndex + 1, carried);
         }
     }
 
@@ -121,7 +129,7 @@ public class GameManager : MonoBehaviour
     {
         if (scoreTexts != null && playerIndex < scoreTexts.Length && scoreTexts[playerIndex] != null)
         {
-            scoreTexts[playerIndex].text = (playerIndex + 1) + "P 得点：" + scores[playerIndex];
+            scoreTexts[playerIndex].text = string.Format(scoreFormat, playerIndex + 1, scores[playerIndex]);
         }
     }
 
@@ -130,7 +138,7 @@ public class GameManager : MonoBehaviour
         if (timerText != null)
         {
             // "F1"と書くと[29.5]のように小数点第一位まできれいに表示してくれる
-            timerText.text = "Time" + timer.ToString("F1");
+            timerText.text = string.Format(timerFormat, timer, Mathf.CeilToInt(timer));
         }
     }
 
