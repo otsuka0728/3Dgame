@@ -95,6 +95,10 @@ public class Treasure : MonoBehaviour
 
                 // このお宝のスコア(scoreValue)をプレイヤーに渡す！（スピードはプレイヤー側で計算）
                 playerScript.AddTreasure(scoreValue);
+
+                // 拾った音（コインとそれ以外で音が違う）
+                bool active = GameManager.Instance == null || GameManager.Instance.isGameActive;
+                if (active && SoundManager.Instance != null) SoundManager.Instance.PlayPickup(type);
             }
 
             // スコアを渡し終わったので、このお宝自身をゲームから消去する

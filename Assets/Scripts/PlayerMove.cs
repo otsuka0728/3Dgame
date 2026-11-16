@@ -315,6 +315,8 @@ public class PlayerMove : MonoBehaviour
         //ゲーム終了後ならなにもしない
         if (IsGameActive == false) return;
 
+        int before = carriedTreasure;
+
         //持っているお宝を減らす（持ち帰り前のお宝を落とすイメージ）
         carriedTreasure -= penalty;
 
@@ -328,6 +330,9 @@ public class PlayerMove : MonoBehaviour
         UpdateSpeed();
 
         Debug.Log("爆弾に当たった！所持が" + penalty + "減った！");
+
+        // 本当に減ったときだけ、減った音
+        if (carriedTreasure < before && SoundManager.Instance != null) SoundManager.Instance.PlayScoreDown();
 
         UpdateCarryUI();
     }
@@ -347,12 +352,18 @@ public class PlayerMove : MonoBehaviour
         if (Time.time - lastBumpTime < bumpCooldown) return;
         lastBumpTime = Time.time;
 
+        // ぶつかった音（2人とも呼ぶが、SoundManager が1回だけ鳴らす）
+        if (SoundManager.Instance != null) SoundManager.Instance.PlayBump();
+
         if (carriedTreasure <= 0) return;
 
         int lost = Mathf.Min(bumpPenalty, carriedTreasure);
         carriedTreasure -= lost;
         UpdateSpeed();
         Debug.Log($"{playerIndex + 1}P が {other.playerIndex + 1}P とぶつかった！所持が{lost}減った（のこり{carriedTreasure}）");
+
+        // 所持が減った音
+        if (SoundManager.Instance != null) SoundManager.Instance.PlayScoreDown();
 
         UpdateCarryUI();
     }

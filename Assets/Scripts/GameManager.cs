@@ -114,6 +114,9 @@ public class GameManager : MonoBehaviour
         scores[playerIndex] += amount;
         Debug.Log($"{playerIndex + 1}P 持ち帰り成功！ +{amount} 得点:{scores[playerIndex]}");
         UpdateScoreUI(playerIndex);
+
+        // 得点が増えた音
+        if (amount > 0 && SoundManager.Instance != null) SoundManager.Instance.PlayScoreUp();
     }
 
     // プレイヤーが今持っているお宝の数を表示する
