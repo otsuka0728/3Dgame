@@ -13,6 +13,11 @@ public class Bomb : MonoBehaviour
 
     [Tooltip("プレイヤーに当たったときに出す爆発エフェクト")]
     public GameObject explosionEffect;
+    [Tooltip("プレイヤーに当たったときに鳴らす爆発の音")]
+    public AudioClip explosionSound;
+    [Tooltip("爆発の音の大きさ")]
+    [Range(0f, 1f)]
+    public float explosionVolume = 0.8f;
 
     [Header("歩き回る設定")]
     [Tooltip("歩く速さ")]
@@ -231,8 +236,27 @@ public class Bomb : MonoBehaviour
                 Instantiate(explosionEffect, transform.position, Quaternion.identity);
             }
 
+            //爆発の音を鳴らす（爆弾はすぐ消えるので、音は別の物から鳴らす）
+            PlayExplosionSound();
+
             //爆発して消える
             Destroy(gameObject);
         }
+    }
+
+    // 爆発の音：音だけの物を作って鳴らし、鳴り終わったら消す
+    // 見下ろしカメラから遠くても同じ大きさで聞こえるように、2Dの音で鳴らす
+    private void PlayExplosionSound()
+    {
+        if (explosionSound == null) return;
+        GameObject go = new GameObject("BombExplosionSound");
+        go.transform.position = transform.position;
+        AudioSource source = go.AddComponent<AudioSource>();
+        source.clip = explosionSound;
+        source.volume = explosionVolume;
+        source.spatialBlend = 0f;
+        source.playOnAwake = false;
+        source.Play();
+        Destroy(go, explosionSound.length + 0.1f);
     }
 }
