@@ -19,6 +19,8 @@ public class GameManager : MonoBehaviour
     public GameObject resultPanel;
     public TextMeshProUGUI resultText;
     public GameObject retryButton;
+    [Tooltip("リザルト画面（あれば、勝った人・得点などをこちらで見せる）")]
+    public ResultScreen resultScreen;
 
     [Header("表示の書き方（{0}=何P、{1}=数）")]
     [Tooltip("得点の書き方。例：「{0}P 得点：{1}」→「1P 得点：12」、「{1}」→「12」")]
@@ -35,11 +37,17 @@ public class GameManager : MonoBehaviour
 
     [Header("得点（陣地に持ち帰って確定した得点）")]
     public int[] scores;
+    [Tooltip("陣地に持ち帰った回数")]
+    public int[] depositCounts;
+    [Tooltip("1回でいちばん多く持ち帰った点数")]
+    public int[] bestDeposits;
 
     void Awake()
     {
         Instance = this;
         scores = new int[playerCount];
+        depositCounts = new int[playerCount];
+        bestDeposits = new int[playerCount];
     }
 
     void Start()
@@ -71,6 +79,13 @@ public class GameManager : MonoBehaviour
         isGameActive = false;
         Debug.Log("タイムアップ！");
 
+        // リザルト画面があれば、そちらで勝った人・得点などを順番に見せる
+        if (resultScreen != null)
+        {
+            resultScreen.Show(scores, depositCounts, bestDeposits, GetWinnerIndex());
+            return;
+        }
+
         if (resultText != null)
         {
             resultText.text = "TIME UP!\n" + GetWinnerMessage();
@@ -81,6 +96,26 @@ public class GameManager : MonoBehaviour
             resultPanel.SetActive(true);
             EventSystem.current.SetSelectedGameObject(retryButton);
         }
+    }
+
+    // いちばん得点が多い人の番号（0=1P）。同点なら -1（引き分け）
+    public int GetWinnerIndex()
+    {
+        int best = 0;
+        bool draw = false;
+        for (int i = 1; i < playerCount; i++)
+        {
+            if (scores[i] > scores[best])
+            {
+                best = i;
+                draw = false;
+            }
+            else if (scores[i] == scores[best])
+            {
+                draw = true;
+            }
+        }
+        return (playerCount >= 2 && draw) ? -1 : best;
     }
 
     // いちばん得点が多い人を探す（同点なら引き分け）
@@ -112,6 +147,8 @@ public class GameManager : MonoBehaviour
         if (playerIndex < 0 || playerIndex >= playerCount) return;
 
         scores[playerIndex] += amount;
+        depositCounts[playerIndex]++;
+        if (amount > bestDeposits[playerIndex]) bestDeposits[playerIndex] = amount;
         Debug.Log($"{playerIndex + 1}P 持ち帰り成功！ +{amount} 得点:{scores[playerIndex]}");
         UpdateScoreUI(playerIndex);
 
