@@ -2,6 +2,8 @@
 // どこからでも SoundManager.Instance.〜 で呼べる（シーンに1つ置く）
 // ・ぶつかったとき / 得点が増えたとき / 所持が減ったとき / お宝・コインを拾ったとき
 // ・残り時間が少なくなったら、カチカチ音（さらに少なくなったら倍速の音）
+// ・BGM：ゲームが始まったら流す。曲（約36秒）は60秒より短いので、つなぎ目なくくり返す
+//   残り時間が少なくなったら、曲を少し速くして盛り上げる。時間切れでふわっと消す
 
 using UnityEngine;
 
@@ -38,11 +40,25 @@ public class SoundManager : MonoBehaviour
     [Range(0f, 1f)] public float pickupVolume = 0.7f;
     [Range(0f, 1f)] public float timerVolume = 0.6f;
 
+    [Header("BGM")]
+    [Tooltip("ゲーム中に流す曲（くり返し流す）")]
+    public AudioClip bgm;
+    [Range(0f, 1f)] public float bgmVolume = 0.45f;
+    [Tooltip("この秒数より少なくなったら、曲を少し速くする（0 なら速くしない）")]
+    public float bgmSpeedUpTime = 10f;
+    [Tooltip("速くしたときの速さ（1 = ふつう）")]
+    public float bgmFastPitch = 1.12f;
+    [Tooltip("ふつうの速さから速くなるまでの秒数")]
+    public float bgmSpeedUpDuration = 1.0f;
+    [Tooltip("時間切れのあと、曲が消えるまでの秒数")]
+    public float bgmFadeOutTime = 1.5f;
+
     [Tooltip("同じ音がこの秒数の間に何度も呼ばれたら、1回だけ鳴らす（2人が同時にぶつかったときなど）")]
     public float sameSoundGap = 0.1f;
 
     private AudioSource seSource;    // 効果音用
     private AudioSource timerSource; // 制限時間の音用（くり返し）
+    private AudioSource bgmSource;   // BGM用（くり返し）
     private AudioClip lastClip;
     private float lastClipTime = -999f;
 
@@ -59,6 +75,24 @@ public class SoundManager : MonoBehaviour
         timerSource.playOnAwake = false;
         timerSource.spatialBlend = 0f;
         timerSource.loop = true;
+
+        bgmSource = gameObject.AddComponent<AudioSource>();
+        bgmSource.playOnAwake = false;
+        bgmSource.spatialBlend = 0f;
+        bgmSource.loop = true;
+        bgmSource.priority = 0; // 効果音がたくさん鳴っても、BGMは消えないように
+    }
+
+    void Start()
+    {
+        // ゲームが始まったら BGM を流す
+        if (bgm != null)
+        {
+            bgmSource.clip = bgm;
+            bgmSource.volume = bgmVolume;
+            bgmSource.pitch = 1f;
+            bgmSource.Play();
+        }
     }
 
     void OnDestroy()
@@ -69,6 +103,32 @@ public class SoundManager : MonoBehaviour
     void Update()
     {
         UpdateTimerSound();
+        UpdateBgm();
+    }
+
+    // 残り時間に合わせて、BGM の速さと大きさを変える
+    private void UpdateBgm()
+    {
+        if (bgmSource.clip == null) return;
+        GameManager gm = GameManager.Instance;
+        if (gm == null) return;
+
+        if (gm.isGameActive == false)
+        {
+            // 時間切れ：ふわっと小さくして止める
+            if (bgmSource.isPlaying)
+            {
+                float step = bgmFadeOutTime > 0f ? bgmVolume / bgmFadeOutTime * Time.unscaledDeltaTime : bgmVolume;
+                bgmSource.volume = Mathf.Max(0f, bgmSource.volume - step);
+                if (bgmSource.volume <= 0f) bgmSource.Stop();
+            }
+            return;
+        }
+
+        // 残り少ないときは、少しずつ速くする
+        float targetPitch = (bgmSpeedUpTime > 0f && gm.timer <= bgmSpeedUpTime) ? bgmFastPitch : 1f;
+        float speed = bgmSpeedUpDuration > 0f ? Mathf.Abs(bgmFastPitch - 1f) / bgmSpeedUpDuration : 100f;
+        bgmSource.pitch = Mathf.MoveTowards(bgmSource.pitch, targetPitch, speed * Time.unscaledDeltaTime);
     }
 
     public void PlayBump() { Play(bumpSound, bumpVolume); }

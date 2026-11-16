@@ -6544,6 +6544,12 @@ MonoBehaviour:
   scoreDownVolume: 0.8
   pickupVolume: 0.7
   timerVolume: 0.6
+  bgm: {fileID: 8300000, guid: 4d15a779ea1b5d64a83aa6f85c22b0f8, type: 3}
+  bgmVolume: 0.45
+  bgmSpeedUpTime: 10
+  bgmFastPitch: 1.12
+  bgmSpeedUpDuration: 1
+  bgmFadeOutTime: 1.5
   sameSoundGap: 0.1
 --- !u!4 &386808198
 Transform:
