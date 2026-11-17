@@ -1074,7 +1074,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageManager
   patterns:
-  - displayName: "\u6A19\u6E96"
+  - displayName: "\u304B\u3089\u304F\u308A\u90E8\u5C4B"
     prefab: {fileID: 960817553218274330, guid: b93018cf0e0cf2a4c83b6af4d2dcccb8, type: 3}
   - displayName: "\u8FF7\u8DEF"
     prefab: {fileID: 3466923062611489207, guid: 96851634845337d4eabb108ff03991a9, type: 3}

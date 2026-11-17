@@ -45,11 +45,11 @@
 - **ステージ**：お城の部屋（横17×縦11マス）。物は2人が同じ条件になるように点対称に置いてある
   - 陣地はL字の壁で囲み、入口は2つ（`Stage/InnerWalls/BaseWalls_1P・2P`）。床・外壁・陣地はシーンに固定
 - **ステージの配置（StageManager.cs）**：中の壁・障害物の配置を、ゲーム開始時に4種類からランダムで1つ出す（前回と同じものは続けて出ない）
-  - プレハブは `Assets/Prefabs/StageLayouts/`：標準（Layout_Standard：動く壁2枚・柱・木箱・樽）／迷路（Layout_Maze）／広場（Layout_Plaza）／柱の森（Layout_PillarForest）
+  - プレハブは `Assets/Prefabs/StageLayouts/`：からくり部屋（Layout_Standard：今までの配置。動く壁2枚・柱・木箱・樽）／迷路（Layout_Maze）／広場（Layout_Plaza）／柱の森（Layout_PillarForest）
   - どれも点対称。両方の陣地から全部の湧き場所へ行けて、通路は2人がすれ違える幅（1.6以上）にしてある
   - 開始時に「ステージ：迷路」のように名前が約2秒出る（`Canvas/StageNameText`）
   - はじめから置いてあるお宝・アイテムが配置の壁と重なったら消す
-  - テスト用：シーンの `StageManager` で「Fix Pattern」を ON にして、番号（0=標準、1=迷路、2=広場、3=柱の森）で固定できる
+  - テスト用：シーンの `StageManager` で「Fix Pattern」を ON にして、番号（0=からくり部屋、1=迷路、2=広場、3=柱の森）で固定できる
 - 日本語UI（TextMeshPro）、URP
 
 ## これからの順番
