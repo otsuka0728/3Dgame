@@ -94,7 +94,9 @@ public class Treasure : MonoBehaviour
                 Debug.Log($"{playerScript.playerIndex + 1}P が{GetTypeName()}をゲット！（{scoreValue}点）");
 
                 // このお宝のスコア(scoreValue)をプレイヤーに渡す！（スピードはプレイヤー側で計算）
-                playerScript.AddTreasure(scoreValue);
+                // ラストの「お宝2倍」の間は、価値が倍になる（倍率は GameManager が決める）
+                int multiplier = GameManager.Instance != null ? GameManager.Instance.TreasureMultiplier : 1;
+                playerScript.AddTreasure(scoreValue * multiplier);
 
                 // 拾った音（コインとそれ以外で音が違う）
                 bool active = GameManager.Instance == null || GameManager.Instance.isGameActive;

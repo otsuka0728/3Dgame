@@ -35,6 +35,24 @@ public class GameManager : MonoBehaviour
     public float timer = 60.0f;
     public bool isGameActive = true;
 
+    [Header("盛り上げ")]
+    [Tooltip("残りこの秒数になったら、拾ったお宝の価値が倍になる")]
+    public float doubleTime = 10f;
+    [Tooltip("ラストの間、お宝の価値を何倍にするか")]
+    public int treasureMultiplier = 2;
+
+    // 今がラストの「お宝○倍」の時間か
+    public bool IsDoubleTime
+    {
+        get { return isGameActive && timer <= doubleTime; }
+    }
+
+    // 今拾ったお宝の価値に掛ける数（ふだんは1、ラストは treasureMultiplier）
+    public int TreasureMultiplier
+    {
+        get { return IsDoubleTime ? treasureMultiplier : 1; }
+    }
+
     [Header("得点（陣地に持ち帰って確定した得点）")]
     public int[] scores;
     [Tooltip("陣地に持ち帰った回数")]
@@ -116,6 +134,12 @@ public class GameManager : MonoBehaviour
             }
         }
         return (playerCount >= 2 && draw) ? -1 : best;
+    }
+
+    // 今1位の人の番号（0=1P）。同点（0点どうしも）なら -1
+    public int GetLeaderIndex()
+    {
+        return GetWinnerIndex();
     }
 
     // いちばん得点が多い人を探す（同点なら引き分け）
