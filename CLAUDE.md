@@ -18,6 +18,13 @@
   - 得点が増えると数字がぽよんと大きくなる（UIPopOnIncrease.cs）。残り10秒でタイマーが赤く点滅（TimerWarning.cs）
 - **外周の飾り**：宝物庫の広間（`Stage/OuterDecor`）。床は OuterHallFloor.cs がシーンを開いたときに組み立てる
   - そのため `floor_tile_large.fbx` は Read/Write を有効にしてある（切るとプレイ中に床が消える）
+- **見た目（ルールには関係しない）**
+  - 陣地の飾り（`Stage/BaseDecor`）：板の上に KayKit の宝箱・金貨の山、壁に同じ色の旗、陣地の色の明かり1つずつ。当たり判定なし（通り道をふさがない）
+  - 光るお宝：Global Volume（`Assets/Settings/SampleSceneProfile.asset`）の Bloom＝しきい値0.95・強さ0.9
+    - お宝の金・宝石のマテリアル（POLYBOX の m_treasure_gold_A、m_treasure_gold_A 13、m_treasure_chest_gems_blue 2、m_treasure_chest_gems_green 1）に光（Emission）を入れた
+    - 足元の輪（Assets/Materials/Treasure/Glow_*）は色を1.6倍にして光らせている
+  - ライト：太陽（Directional Light）1.3、環境光0.65で少し暗め。外周のたいまつ8つは強さ4.5・範囲4.6。ライトは全部で11個（太陽1・たいまつ8・陣地2）
+  - 床の色：StageManager の各パターンの `floorColor` で、ステージの床タイルの色を少し変える（からくり部屋＝あたたかい石、迷路＝こけの緑、広場＝砂色、柱の森＝青白い石）
 - **2人ローカル対戦**：1P＝キーボード（青・左下の陣地）、2P＝PS5コントローラー（赤・右上の陣地）
   - PlayerMove.cs の `playerIndex`（0=1P, 1=2P）と `inputDevice` で切り替え。コントローラーはあとからつないでもOK
 - **プレイヤー移動**：Rigidbody＋Input System（PlayerInputにも対応）

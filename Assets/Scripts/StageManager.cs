@@ -18,6 +18,8 @@ public class StageManager : MonoBehaviour
         public string displayName = "標準";
         [Tooltip("中の配置のプレハブ（ワールドの原点に置く）")]
         public GameObject prefab;
+        [Tooltip("このステージの床の色（白 = もとの色のまま）")]
+        public Color floorColor = Color.white;
     }
 
     [Header("配置のパターン")]
@@ -32,6 +34,10 @@ public class StageManager : MonoBehaviour
     [Header("出す場所")]
     [Tooltip("配置をこの下に入れる（空なら自分の下）")]
     public Transform layoutParent;
+
+    [Header("床の色")]
+    [Tooltip("色を変える床（ステージの中の床タイルの親）")]
+    public Transform floorRoot;
 
     [Header("ステージ名の表示")]
     public TextMeshProUGUI stageNameText;
@@ -103,6 +109,20 @@ public class StageManager : MonoBehaviour
         Debug.Log($"ステージ：{p.displayName}");
 
         RemoveItemsInsideLayout();
+        ApplyFloorColor(p.floorColor);
+    }
+
+    // 床タイルの色を、ステージごとに少し変える（マテリアルは共通のまま、色だけ上書き）
+    private void ApplyFloorColor(Color color)
+    {
+        if (floorRoot == null) return;
+        MaterialPropertyBlock block = new MaterialPropertyBlock();
+        foreach (var r in floorRoot.GetComponentsInChildren<Renderer>())
+        {
+            r.GetPropertyBlock(block);
+            block.SetColor("_BaseColor", color);
+            r.SetPropertyBlock(block);
+        }
     }
 
     // はじめからシーンに置いてあるお宝・アイテムが、配置の壁や障害物と重なっていたら消す
