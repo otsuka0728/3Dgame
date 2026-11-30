@@ -49,7 +49,18 @@
   - `TreasureSpawner`：お宝を1.5秒ごと。全部で15個まで（宝箱1・王冠2・宝石4まで）
   - `ItemSpawner`：爆弾（2個まで）と回復アイテム（1個まで）を5秒ごと
   - 陣地のまわり・動く壁の通り道・壁や障害物の上には湧かない
-- **ぶつかり**：プレイヤー同士が勢いよくぶつかると、2人とも所持が3点減る（1秒間は続けて減らない）
+- **ぶつかり**：プレイヤー同士が勢いよくぶつかると、2人とも所持が3点減る（1秒間は続けて減らない）（巨大お宝を持っていたら、それも落とす）
+- **巨大お宝（GiantTreasure.cs・GiantTreasureSpawner.cs、シーンの `GiantTreasureSpawner`）**：試合中に2回だけ出る、大きくて重いお宝
+  - 出る時間：残り44〜50秒のどこかと、残り12〜16秒のどこか（暴れるカメラ・ラスト10秒の「お宝2倍！」と重ならない）
+  - 出る場所：ランダム。陣地のすぐ近く・壁や障害物の中・動く壁の通り道には出ない
+  - 出たら真ん中に「巨大お宝出現！」（`Canvas/GiantTreasureAnnounce`）。音は「お宝」を低くした音＋得点増（SoundManager.PlayGiantAppear。`giantAppearSound` に別の音を入れれば差しかえ可）
+  - 点数10点（ラスト10秒に拾えば20点）。重さは宝石5個分＝15点ぶん（それだけ持つとスピード5→2）
+    - 重さは PlayerMove の WeightPoints で計算（ふつうのお宝は点数＝重さ、巨大お宝は `weightPoints`）。巨大お宝は1人1個まで
+  - 持つと頭の上に乗って見える。1位の王冠はその上に出る（LeaderCrown の giantExtraHeight）
+  - ぶつかられる・爆弾に当たると、1個の巨大お宝のまま近くに落ちる（壁の中には落ちない。落とした人は1秒拾い直せない）。ふつうのお宝の減り方は今までどおり
+  - 陣地に持ち帰ると、ほかの所持といっしょに得点になって消える
+  - 見た目：POLYBOX の金貨の大袋を約2.5倍（`Assets/Prefabs/Treasures/Treasure_Giant.prefab`）。金貨が光る（`Assets/Materials/Treasure/Giant_Gold.mat`）、足元に大きい光の輪（Glow_Giant）
+  - テスト用：`GiantTreasureSpawner` の Inspector の「今すぐ巨大お宝を出す」ボタン（プレイ中だけ。2回の数には入らない）
 - **爆弾（Bomb.cs）**：ステージを歩き回る。お宝を持った人が近くにいると追いかける
   - 触れると所持が5点減って、爆発エフェクト（`Assets/Prefabs/Effects/BombExplosion.prefab`）が出る
   - 陣地のまわりには入らない

@@ -10,7 +10,9 @@ public class LeaderCrown : MonoBehaviour
     public Transform crown;
     [Tooltip("プレイヤーの足元から、王冠までの高さ")]
     public float height = 1.35f;
-    [Tooltip("ふわふわ上下する幅")]
+    [Tooltip("1位が巨大お宝を頭に乗せているとき、王冠をこれだけ上げる")]
+    public float giantExtraHeight = 0.9f;
+        [Tooltip("ふわふわ上下する幅")]
     public float bobHeight = 0.06f;
     [Tooltip("1秒に回る角度")]
     public float spinSpeed = 90f;
@@ -57,7 +59,8 @@ public class LeaderCrown : MonoBehaviour
 
         // 頭の上について行く（ふわふわしながら回る）
         float bob = Mathf.Sin(Time.time * 3f) * bobHeight;
-        crown.position = target.transform.position + Vector3.up * (height + bob);
+        float h = height + (target.CarriedGiant != null ? giantExtraHeight : 0f); // 巨大お宝の上に乗せる
+        crown.position = target.transform.position + Vector3.up * (h + bob);
         crown.rotation = Quaternion.Euler(0f, Time.time * spinSpeed, 0f);
 
         // 出たときに、ぽよんと大きくなる

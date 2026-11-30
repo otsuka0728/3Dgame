@@ -40,6 +40,11 @@ public class SoundManager : MonoBehaviour
     [Range(0f, 1f)] public float pickupVolume = 0.7f;
     [Range(0f, 1f)] public float timerVolume = 0.6f;
 
+    [Header("巨大お宝が出てきた音（空なら「お宝」の音を低くして使う）")]
+    public AudioClip giantAppearSound;
+    [Range(0f, 1f)] public float giantAppearVolume = 1f;
+    [Range(0.3f, 2f)] public float giantAppearPitch = 0.7f;
+
     [Header("BGM")]
     [Tooltip("ゲーム中に流す曲（くり返し流す）")]
     public AudioClip bgm;
@@ -134,6 +139,22 @@ public class SoundManager : MonoBehaviour
     public void PlayBump() { Play(bumpSound, bumpVolume); }
     public void PlayScoreUp() { Play(scoreUpSound, scoreUpVolume); }
     public void PlayScoreDown() { Play(scoreDownSound, scoreDownVolume); }
+
+    // 巨大お宝が出てきた音：お宝の音を低くして、得点増の音と重ねる（どっしり大きい感じ）
+    public void PlayGiantAppear()
+    {
+        AudioClip clip = giantAppearSound != null ? giantAppearSound : treasureSound;
+        if (clip != null)
+        {
+            GameObject go = new GameObject("GiantAppearSound");
+            AudioSource src = go.AddComponent<AudioSource>();
+            src.spatialBlend = 0f;
+            src.pitch = giantAppearPitch;
+            src.PlayOneShot(clip, giantAppearVolume);
+            Destroy(go, clip.length / Mathf.Max(0.1f, giantAppearPitch) + 0.2f);
+        }
+        Play(scoreUpSound, scoreUpVolume);
+    }
 
     // 拾ったお宝の種類で音を変える（コインだけ別の音）
     public void PlayPickup(Treasure.TreasureType type)

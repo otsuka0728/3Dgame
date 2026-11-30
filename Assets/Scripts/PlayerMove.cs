@@ -44,8 +44,22 @@ public class PlayerMove : MonoBehaviour
     [Tooltip("所持の点数1点につき、スピードがどれだけ下がるか")]
     public float slowPerPoint = 0.2f;
 
-    // 回復アイテムで「重さを感じなくなった」点数（この分は遅くならない）
+    // 回復アイテムで「重さを感じなくなった」重さ（この分は遅くならない）
     private int lightPoints = 0;
+
+    // 持っている巨大お宝（持っていなければ null）。所持の点数には giantValue が入っている
+    public GiantTreasure CarriedGiant { get; private set; }
+    private int giantValue = 0;
+
+    // 今の重さ（ふつうのお宝は点数がそのまま重さ。巨大お宝は点数ではなく weightPoints の重さ）
+    private int WeightPoints
+    {
+        get
+        {
+            int normal = carriedTreasure - giantValue;
+            return normal + (CarriedGiant != null ? CarriedGiant.weightPoints : 0);
+        }
+    }
 
     [Header("ぶつかり設定")]
     [Tooltip("ほかのプレイヤーとぶつかったときに減る所持の点数")]
@@ -268,13 +282,35 @@ public class PlayerMove : MonoBehaviour
         if (FeedbackManager.Instance != null) FeedbackManager.Instance.OnPickup(this, score);
     }
 
-    // 今の所持の点数からスピードを決める（点数が多いほど遅い。減れば速くなる）
+    // 巨大お宝を拾った（GiantTreasure から呼ばれる）：点数は所持に入り、重さは巨大お宝の分だけ重くなる
+    public void PickUpGiant(GiantTreasure giant, int value)
+    {
+        if (IsGameActive == false || giant == null || CarriedGiant != null) return;
+        CarriedGiant = giant;
+        giantValue = value;
+        AddTreasure(value);
+    }
+
+    // 巨大お宝を落とす（ぶつかられた・爆弾に当たった）。所持からその点数を引く
+    private void DropGiant(Vector3 away)
+    {
+        if (CarriedGiant == null) return;
+        GiantTreasure giant = CarriedGiant;
+        carriedTreasure = Mathf.Max(0, carriedTreasure - giantValue);
+        CarriedGiant = null;
+        giantValue = 0;
+        giant.Drop(away);
+        UpdateSpeed();
+    }
+
+    // 今の重さからスピードを決める（重いほど遅い。減れば速くなる）
     private void UpdateSpeed()
     {
-        // 所持が減ったら、回復アイテムで軽くなった分もそれ以上は残さない
-        if (lightPoints > carriedTreasure) lightPoints = carriedTreasure;
+        // 重さが減ったら、回復アイテムで軽くなった分もそれ以上は残さない
+        int weight = WeightPoints;
+        if (lightPoints > weight) lightPoints = weight;
 
-        int heavyPoints = carriedTreasure - lightPoints;
+        int heavyPoints = weight - lightPoints;
         moveSpeed = Mathf.Max(minSpeed, startMoveSpeed - heavyPoints * slowPerPoint);
     }
 
@@ -291,6 +327,11 @@ public class PlayerMove : MonoBehaviour
 
         // 金貨が飛び散るエフェクト
         if (FeedbackManager.Instance != null) FeedbackManager.Instance.OnDeposit(this, carriedTreasure);
+
+        // 巨大お宝も、いっしょに得点になって消える
+        if (CarriedGiant != null) CarriedGiant.Deliver();
+        CarriedGiant = null;
+        giantValue = 0;
 
         carriedTreasure = 0;
         lightPoints = 0;
@@ -314,7 +355,7 @@ public class PlayerMove : MonoBehaviour
 
         // 今持っている分は重さを感じなくなる（ゲーム開始時のスピードに戻る）
         // このあと拾った分は、また重くなる
-        lightPoints = carriedTreasure;
+        lightPoints = WeightPoints;
         UpdateSpeed();
 
         Debug.Log("回復アイテムゲット！スピードが戻った！");
@@ -326,6 +367,9 @@ public class PlayerMove : MonoBehaviour
         if (IsGameActive == false) return;
 
         int before = carriedTreasure;
+
+        // 巨大お宝を持っていたら、その場に落とす
+        DropGiant(-transform.forward);
 
         //持っているお宝を減らす（持ち帰り前のお宝を落とすイメージ）
         carriedTreasure -= penalty;
@@ -368,7 +412,10 @@ public class PlayerMove : MonoBehaviour
         // 画面を少し揺らして、自分のコントローラーを振動させる（揺れは FeedbackManager が1回だけにする）
         if (FeedbackManager.Instance != null) FeedbackManager.Instance.OnBump(this);
 
-        if (carriedTreasure <= 0) return;
+        if (carriedTreasure <= 0 && CarriedGiant == null) return;
+
+        // 巨大お宝を持っていたら、1個のまま落とす（相手と反対の方へ）
+        DropGiant(transform.position - other.transform.position);
 
         int lost = Mathf.Min(bumpPenalty, carriedTreasure);
         carriedTreasure -= lost;
