@@ -25,6 +25,12 @@
     - 足元の輪（Assets/Materials/Treasure/Glow_*）は色を1.6倍にして光らせている
   - ライト：太陽（Directional Light）1.3、環境光0.65で少し暗め。外周のたいまつ8つは強さ4.5・範囲4.6。ライトは全部で11個（太陽1・たいまつ8・陣地2）
   - 床の色：StageManager の各パターンの `floorColor` で、ステージの床タイルの色を少し変える（からくり部屋＝あたたかい石、迷路＝こけの緑、広場＝砂色、柱の森＝青白い石）
+- **ギミック「暴れるカメラ」（CameraChaos.cs、シーンの `CameraChaos`）**：試合の真ん中あたりで1回だけ
+  - 残り28〜33秒のどこか（ランダム）で発動。その2秒前に「カメラが暴れるぞ！」と予告（`Canvas/CameraChaosWarning`）
+  - 発動中の10秒間、ギミック用カメラ `ChaosCamera`（CinemachineCamera）がステージの上をゆっくりランダムに動き、ズームも少し変わる。映っていないプレイヤーへのヒントは出さない
+  - 切りかえは Priority（ふだん0、発動中30。いつもの `GameCamera` は20）。切りかえは CinemachineBrain が2秒でなめらかにつなぐ
+  - 速さの上限は maxMoveSpeed（3.5）。テスト用に、CameraChaos の右クリックメニュー「今すぐ発動（テスト用）」で発動できる
+  - 終わるのは残り18〜23秒なので、ラスト10秒のお宝2倍とは重ならない
 - **手ごたえ（FeedbackManager.cs、シーンの `FeedbackManager`）**：得点や所持はさわらず、見せるだけ。PlayerMove から呼ぶ
   - お宝を拾う：頭の上に「+点数」がポンと出て、上がりながら消える（FloatingText.cs、ひな形は `Canvas/Popups/PopupTemplate`。お宝2倍中はオレンジ）
   - ぶつかる：画面が少しだけ揺れる（Cinemachine Impulse。`GameCamera` に ImpulseListener、FeedbackManager に ImpulseSource。強さは DefaultVelocity と shakeForce）
