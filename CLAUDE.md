@@ -31,6 +31,18 @@
   - 切りかえは Priority（ふだん0、発動中30。いつもの `GameCamera` は20）。切りかえは CinemachineBrain が2秒でなめらかにつなぐ
   - 速さの上限は maxMoveSpeed（3.5）。テスト用に、CameraChaos の右クリックメニュー「今すぐ発動（テスト用）」で発動できる
   - 終わるのは残り18〜23秒なので、ラスト10秒のお宝2倍とは重ならない
+- **ギミック「泥沼床」（MudPatch.cs・MudWalker.cs）**：乗っている間だけ遅くなる茶色い沼
+  - 遅くなり方は掛け算：今のスピード（moveSpeed、所持の重さで決まる）はそのままで、動かすときに PlayerMove.SpeedMultiplier を掛ける
+    - 倍率 = 0.6 − 重さ×0.01（いちばん遅くて 0.45）。何も持っていない人は0.6倍、重い人ほど遅い
+    - 重さは PlayerMove.HeavyPoints（回復アイテムで軽くなった分は入らない）。回復アイテムの仕組みはさわっていない
+  - 泥沼から出たら、すぐ倍率1に戻る
+  - 見た目：茶色い沼（ふち・ぬれた所・ぷくぷくの泡）。乗っている人の足元から泥のしぶき（`Assets/Prefabs/Effects/MudSplash.prefab`）。重い人ほどキャラが少し沈む（見た目だけ、いちばん深くて0.26）
+  - 当たり判定は使わず、だ円の中かどうかを計算で調べる（壁ではないので通れる。お宝の湧き・爆弾のじゃまもしない）
+  - プレハブは `Assets/Prefabs/Gimmicks/MudPatch.prefab`（大きさは MudPatch の size）。プレイヤー2人に MudWalker を付けてある
+  - 置き場所（ステージ配置のプレハブの中、どれも点対称。陣地の入口・細い通路の出口はふさがない）
+    - からくり部屋：真ん中に1か所（3.2×2.2）／広場：真ん中に1か所（3.6×2.6）
+    - 迷路：(−4.0, 1.5) と (4.0, −1.5) の2か所（1.3×1.9。通路の片側に乾いた道を残す）
+    - 柱の森：(−2, 2) と (2, −2) の2か所（2.2×1.4）
 - **手ごたえ（FeedbackManager.cs、シーンの `FeedbackManager`）**：得点や所持はさわらず、見せるだけ。PlayerMove から呼ぶ
   - お宝を拾う：頭の上に「+点数」がポンと出て、上がりながら消える（FloatingText.cs、ひな形は `Canvas/Popups/PopupTemplate`。お宝2倍中はオレンジ）
   - ぶつかる：画面が少しだけ揺れる（Cinemachine Impulse。`GameCamera` に ImpulseListener、FeedbackManager に ImpulseSource。強さは DefaultVelocity と shakeForce）

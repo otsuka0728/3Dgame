@@ -51,6 +51,16 @@ public class PlayerMove : MonoBehaviour
     public GiantTreasure CarriedGiant { get; private set; }
     private int giantValue = 0;
 
+    // 泥沼などで、スピードに最後に掛ける倍率（1 = そのまま）。MudWalker が決める
+    // ※ moveSpeed（所持の重さで決まるスピード）は書きかえず、動かすときに掛けるだけ
+    public float SpeedMultiplier { get; set; } = 1f;
+
+    // 遅くなる原因になっている重さ（回復アイテムで軽くなった分は入らない）
+    public int HeavyPoints
+    {
+        get { return Mathf.Max(0, WeightPoints - Mathf.Min(lightPoints, WeightPoints)); }
+    }
+
     // 今の重さ（ふつうのお宝は点数がそのまま重さ。巨大お宝は点数ではなく weightPoints の重さ）
     private int WeightPoints
     {
@@ -233,7 +243,7 @@ public class PlayerMove : MonoBehaviour
         Vector3 moveDir = forward * input.y + right * input.x;
 
         // 移動（重力による落下 = Y軸 はそのまま）
-        Vector3 velocity = moveDir * moveSpeed;
+        Vector3 velocity = moveDir * moveSpeed * SpeedMultiplier;
         velocity.y = rb.linearVelocity.y;
         rb.linearVelocity = velocity;
 
@@ -258,7 +268,7 @@ public class PlayerMove : MonoBehaviour
         rb.MoveRotation(rb.rotation * Quaternion.Euler(rotation));
 
         // --- ② キャラクターの前進・後退処理 ---
-        Vector3 movement = transform.forward * moveZ * moveSpeed;
+        Vector3 movement = transform.forward * moveZ * moveSpeed * SpeedMultiplier;
         movement.y = rb.linearVelocity.y;
         rb.linearVelocity = movement;
 

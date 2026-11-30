@@ -10795,6 +10795,7 @@ GameObject:
   - component: {fileID: 532370009}
   - component: {fileID: 532370008}
   - component: {fileID: 532370013}
+  - component: {fileID: 532370014}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -10951,6 +10952,29 @@ MonoBehaviour:
   bumpPenalty: 3
   bumpCooldown: 1
   bumpMinSpeed: 1
+--- !u!114 &532370014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 532370005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ee77be5632a75143a77394d75d0208f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MudWalker
+  baseMultiplier: 0.6
+  multiplierPerPoint: 0.01
+  minMultiplier: 0.45
+  model: {fileID: 0}
+  sinkBase: 0.06
+  sinkPerPoint: 0.008
+  sinkMax: 0.26
+  sinkSpeed: 1.2
+  splashPrefab: {fileID: 3436034511801647999, guid: b42761d627e4bce47b3e3de5d1cea80c, type: 3}
+  splashPerSecond: 26
+  splashIdlePerSecond: 3
 --- !u!1001 &532586138
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15292,6 +15316,7 @@ GameObject:
   - component: {fileID: 750072973}
   - component: {fileID: 750072972}
   - component: {fileID: 750072971}
+  - component: {fileID: 750072977}
   m_Layer: 0
   m_Name: Player2
   m_TagString: Player
@@ -15448,6 +15473,29 @@ Transform:
   - {fileID: 1499957461}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &750072977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750072970}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ee77be5632a75143a77394d75d0208f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MudWalker
+  baseMultiplier: 0.6
+  multiplierPerPoint: 0.01
+  minMultiplier: 0.45
+  model: {fileID: 0}
+  sinkBase: 0.06
+  sinkPerPoint: 0.008
+  sinkMax: 0.26
+  sinkSpeed: 1.2
+  splashPrefab: {fileID: 3436034511801647999, guid: b42761d627e4bce47b3e3de5d1cea80c, type: 3}
+  splashPerSecond: 26
+  splashIdlePerSecond: 3
 --- !u!1 &763394168
 GameObject:
   m_ObjectHideFlags: 0
