@@ -64,6 +64,9 @@ public class PlayerMove : MonoBehaviour
     private InputAction moveAction;   // 「Move」アクション（WASD・矢印キー・左スティックがまとめて入っている）
     private InputActionAsset myActions; // このプレイヤー専用の入力設定（コピー）
     private bool hasDevice = true;    // 入力機器がつながっているか
+
+    // このプレイヤーが使っているコントローラー（キーボードの人は null）。ぶつかったときの振動に使う
+    public Gamepad AssignedGamepad { get; private set; }
     private Vector2 moveInput;        // 今の入力（-1〜1）
     private float startMoveSpeed;     // 回復アイテム用：最初のスピードを覚えておく
 
@@ -135,6 +138,7 @@ public class PlayerMove : MonoBehaviour
         }
 
         hasDevice = device != null;
+        AssignedGamepad = device as Gamepad;
         if (hasDevice)
         {
             myActions.devices = new InputDevice[] { device };
@@ -259,6 +263,9 @@ public class PlayerMove : MonoBehaviour
         Debug.Log($"お宝ゲット！所持:{carriedTreasure}/現在のスピード:{moveSpeed}");
 
         UpdateCarryUI();
+
+        // 頭の上に「+点数」
+        if (FeedbackManager.Instance != null) FeedbackManager.Instance.OnPickup(this, score);
     }
 
     // 今の所持の点数からスピードを決める（点数が多いほど遅い。減れば速くなる）
@@ -281,6 +288,9 @@ public class PlayerMove : MonoBehaviour
         {
             GameManager.Instance.AddScore(playerIndex, carriedTreasure);
         }
+
+        // 金貨が飛び散るエフェクト
+        if (FeedbackManager.Instance != null) FeedbackManager.Instance.OnDeposit(this, carriedTreasure);
 
         carriedTreasure = 0;
         lightPoints = 0;
@@ -354,6 +364,9 @@ public class PlayerMove : MonoBehaviour
 
         // ぶつかった音（2人とも呼ぶが、SoundManager が1回だけ鳴らす）
         if (SoundManager.Instance != null) SoundManager.Instance.PlayBump();
+
+        // 画面を少し揺らして、自分のコントローラーを振動させる（揺れは FeedbackManager が1回だけにする）
+        if (FeedbackManager.Instance != null) FeedbackManager.Instance.OnBump(this);
 
         if (carriedTreasure <= 0) return;
 

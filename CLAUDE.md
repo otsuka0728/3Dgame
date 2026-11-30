@@ -25,6 +25,12 @@
     - 足元の輪（Assets/Materials/Treasure/Glow_*）は色を1.6倍にして光らせている
   - ライト：太陽（Directional Light）1.3、環境光0.65で少し暗め。外周のたいまつ8つは強さ4.5・範囲4.6。ライトは全部で11個（太陽1・たいまつ8・陣地2）
   - 床の色：StageManager の各パターンの `floorColor` で、ステージの床タイルの色を少し変える（からくり部屋＝あたたかい石、迷路＝こけの緑、広場＝砂色、柱の森＝青白い石）
+- **手ごたえ（FeedbackManager.cs、シーンの `FeedbackManager`）**：得点や所持はさわらず、見せるだけ。PlayerMove から呼ぶ
+  - お宝を拾う：頭の上に「+点数」がポンと出て、上がりながら消える（FloatingText.cs、ひな形は `Canvas/Popups/PopupTemplate`。お宝2倍中はオレンジ）
+  - ぶつかる：画面が少しだけ揺れる（Cinemachine Impulse。`GameCamera` に ImpulseListener、FeedbackManager に ImpulseSource。強さは DefaultVelocity と shakeForce）
+    - カメラは `GameCamera`（CinemachineCamera、今までと同じ位置・向きで固定）が Main Camera を動かしている
+  - ぶつかる：コントローラーの人だけ、自分のコントローラーが0.18秒振動（PlayerMove.AssignedGamepad）
+  - 陣地に持ち帰る：金貨が飛び散る（`Assets/Prefabs/Effects/CoinBurst.prefab`。持ち帰った点数で数が増える、8〜36枚）
 - **2人ローカル対戦**：1P＝キーボード（青・左下の陣地）、2P＝PS5コントローラー（赤・右上の陣地）
   - PlayerMove.cs の `playerIndex`（0=1P, 1=2P）と `inputDevice` で切り替え。コントローラーはあとからつないでもOK
 - **プレイヤー移動**：Rigidbody＋Input System（PlayerInputにも対応）
