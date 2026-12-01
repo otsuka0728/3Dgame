@@ -73,7 +73,9 @@ public class CameraChaos : MonoBehaviour
 
     void Start()
     {
-        activateAt = Random.Range(activateTimeMin, activateTimeMax);
+        // 発動する時間は 60秒の試合のときの値。試合時間が長いときは、その分だけずらす（いつも真ん中あたり）
+        float scale = GameManager.Instance != null ? GameManager.Instance.MatchLength / 60f : 1f;
+        activateAt = Random.Range(activateTimeMin, activateTimeMax) * scale;
         if (chaosCamera != null) chaosCamera.Priority = idlePriority;
         if (warningText != null) warningText.gameObject.SetActive(false);
     }

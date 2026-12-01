@@ -49,7 +49,9 @@ public class GiantTreasureSpawner : MonoBehaviour
         bases = FindObjectsByType<Base>(FindObjectsSortMode.None);
         movingWalls = FindObjectsByType<MovingWall>(FindObjectsSortMode.None);
         spawnAt = new float[spawnTimes.Length];
-        for (int i = 0; i < spawnTimes.Length; i++) spawnAt[i] = Random.Range(spawnTimes[i].x, spawnTimes[i].y);
+        // 出す時間は 60秒の試合のときの値。試合時間が長いときは、その分だけずらす
+        float scale = GameManager.Instance != null ? GameManager.Instance.MatchLength / 60f : 1f;
+        for (int i = 0; i < spawnTimes.Length; i++) spawnAt[i] = Random.Range(spawnTimes[i].x, spawnTimes[i].y) * scale;
         if (announceText != null) announceText.gameObject.SetActive(false);
     }
 

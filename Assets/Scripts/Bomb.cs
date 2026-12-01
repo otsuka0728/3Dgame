@@ -253,7 +253,7 @@ public class Bomb : MonoBehaviour
         go.transform.position = transform.position;
         AudioSource source = go.AddComponent<AudioSource>();
         source.clip = explosionSound;
-        source.volume = explosionVolume;
+        source.volume = explosionVolume * GameSettings.SeVolume;
         source.spatialBlend = 0f;
         source.playOnAwake = false;
         source.Play();

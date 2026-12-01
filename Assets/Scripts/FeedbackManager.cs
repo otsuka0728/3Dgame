@@ -101,6 +101,8 @@ public class FeedbackManager : MonoBehaviour
 
     private void Rumble(Gamepad pad)
     {
+        // 設定で振動が OFF なら、ふるわせない
+        if (!GameSettings.Rumble) return;
         if (rumbling.TryGetValue(pad, out Coroutine old) && old != null) StopCoroutine(old);
         rumbling[pad] = StartCoroutine(RumbleRoutine(pad));
     }

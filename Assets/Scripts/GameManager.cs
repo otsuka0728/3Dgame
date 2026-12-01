@@ -33,6 +33,11 @@ public class GameManager : MonoBehaviour
     [Header("ゲーム設定")]
     public int playerCount = 2;
     public float timer = 60.0f;
+    [Tooltip("ON なら、試合時間をタイトルの設定（GameSettings.MatchTime）から決める")]
+    public bool useSettingsMatchTime = true;
+
+    // この試合の長さ（秒）。暴れるカメラ・巨大お宝が「真ん中あたり」を決めるのに使う
+    public float MatchLength { get; private set; }
     public bool isGameActive = true;
 
     [Header("盛り上げ")]
@@ -63,6 +68,8 @@ public class GameManager : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        if (useSettingsMatchTime) timer = GameSettings.MatchTime;
+        MatchLength = timer;
         scores = new int[playerCount];
         depositCounts = new int[playerCount];
         bestDeposits = new int[playerCount];

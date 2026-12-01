@@ -85,6 +85,12 @@ public class StageManager : MonoBehaviour
             return Mathf.Clamp(fixedPatternIndex, 0, patterns.Length - 1);
         }
 
+        // タイトルの設定で「ステージを選ぶ」にしているときは、そのステージ
+        if (!GameSettings.StageRandom)
+        {
+            return Mathf.Clamp(GameSettings.StageIndex, 0, patterns.Length - 1);
+        }
+
         // 前回と同じものを、続けて出さない（パターンが1つしかないときはそれを出す）
         if (patterns.Length == 1) return 0;
         int index = Random.Range(0, patterns.Length - 1);

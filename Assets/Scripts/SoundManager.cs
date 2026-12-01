@@ -94,7 +94,7 @@ public class SoundManager : MonoBehaviour
         if (bgm != null)
         {
             bgmSource.clip = bgm;
-            bgmSource.volume = bgmVolume;
+            bgmSource.volume = BgmVolumeNow;
             bgmSource.pitch = 1f;
             bgmSource.Play();
         }
@@ -104,6 +104,9 @@ public class SoundManager : MonoBehaviour
     {
         if (Instance == this) Instance = null;
     }
+
+    // 設定の BGM 音量を掛けた、今の BGM の大きさ
+    private float BgmVolumeNow { get { return bgmVolume * GameSettings.BgmVolume; } }
 
     void Update()
     {
@@ -123,7 +126,7 @@ public class SoundManager : MonoBehaviour
             // 時間切れ：ふわっと小さくして止める
             if (bgmSource.isPlaying)
             {
-                float step = bgmFadeOutTime > 0f ? bgmVolume / bgmFadeOutTime * Time.unscaledDeltaTime : bgmVolume;
+                float step = bgmFadeOutTime > 0f ? BgmVolumeNow / bgmFadeOutTime * Time.unscaledDeltaTime : BgmVolumeNow;
                 bgmSource.volume = Mathf.Max(0f, bgmSource.volume - step);
                 if (bgmSource.volume <= 0f) bgmSource.Stop();
             }
@@ -150,7 +153,7 @@ public class SoundManager : MonoBehaviour
             AudioSource src = go.AddComponent<AudioSource>();
             src.spatialBlend = 0f;
             src.pitch = giantAppearPitch;
-            src.PlayOneShot(clip, giantAppearVolume);
+            src.PlayOneShot(clip, giantAppearVolume * GameSettings.SeVolume);
             Destroy(go, clip.length / Mathf.Max(0.1f, giantAppearPitch) + 0.2f);
         }
         Play(scoreUpSound, scoreUpVolume);
@@ -169,7 +172,7 @@ public class SoundManager : MonoBehaviour
         if (clip == lastClip && Time.unscaledTime - lastClipTime < sameSoundGap) return;
         lastClip = clip;
         lastClipTime = Time.unscaledTime;
-        seSource.PlayOneShot(clip, volume);
+        seSource.PlayOneShot(clip, volume * GameSettings.SeVolume);
     }
 
     // 残り時間を見て、制限時間の音を鳴らす・切りかえる・止める
@@ -192,7 +195,7 @@ public class SoundManager : MonoBehaviour
         if (timerSource.clip != want || !timerSource.isPlaying)
         {
             timerSource.clip = want;
-            timerSource.volume = timerVolume;
+            timerSource.volume = timerVolume * GameSettings.SeVolume;
             timerSource.Play();
         }
     }
