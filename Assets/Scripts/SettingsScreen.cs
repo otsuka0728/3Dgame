@@ -17,6 +17,7 @@ public class SettingsScreen : MonoBehaviour
     public ChoiceSelector stageMode;
     public ChoiceSelector stageSelect;
     public ChoiceSelector cpuLevel;
+    public ChoiceSelector baseMove;
 
     [Tooltip("ステージの名前（StageManager のパターンと同じ順番：0=からくり部屋…）")]
     public string[] stageNames = { "からくり部屋", "迷路", "広場", "柱の森" };
@@ -40,6 +41,7 @@ public class SettingsScreen : MonoBehaviour
         Setup(stageMode, new[] { "ランダム", "えらぶ" }, true, false);
         Setup(stageSelect, stageNames, true, false);
         Setup(cpuLevel, GameSettings.CpuLevelNames, true, false);
+        Setup(baseMove, new[] { "OFF", "ON" }, true, false);
 
         // 値が変わったら保存する
         bgmVolume.onChanged.AddListener(i => { if (!loading) GameSettings.BgmVolume = i / (float)volumeSteps; });
@@ -50,6 +52,7 @@ public class SettingsScreen : MonoBehaviour
         stageMode.onChanged.AddListener(i => { if (!loading) { GameSettings.StageRandom = i == 0; UpdateStageSelect(); } });
         stageSelect.onChanged.AddListener(i => { if (!loading) GameSettings.StageIndex = i; });
         if (cpuLevel != null) cpuLevel.onChanged.AddListener(i => { if (!loading) GameSettings.CpuLevel = i; });
+        if (baseMove != null) baseMove.onChanged.AddListener(i => { if (!loading) GameSettings.BaseMove = i == 1; });
     }
 
     private static void Setup(ChoiceSelector c, string[] options, bool wrap, bool bar)
@@ -72,6 +75,7 @@ public class SettingsScreen : MonoBehaviour
         Set(stageMode, GameSettings.StageRandom ? 0 : 1);
         Set(stageSelect, Mathf.Clamp(GameSettings.StageIndex, 0, stageNames.Length - 1));
         Set(cpuLevel, GameSettings.CpuLevel);
+        Set(baseMove, GameSettings.BaseMove ? 1 : 0);
         UpdateStageSelect();
         loading = false;
     }

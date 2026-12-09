@@ -1,12 +1,19 @@
 // 陣地：自分の陣地に入ると、持っているお宝が得点になり、スピードも元に戻る
 // Trigger（isTrigger をオン）のコライダーと一緒に使う
 
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Base : MonoBehaviour
 {
-    [Tooltip("だれの陣地か（0 = 1P、1 = 2P）")]
+    [Tooltip("だれの陣地か（0 = 1P、1 = 2P）。陣地のおひっこし（BaseMover）で変わる")]
     public int ownerIndex = 0;
+
+    // 今出ている陣地の一覧（おひっこしで出たり消えたりするので、使うたびにこれを見る）
+    public static readonly List<Base> All = new List<Base>();
+
+    void OnEnable() { if (!All.Contains(this)) All.Add(this); }
+    void OnDisable() { All.Remove(this); }
 
     private void OnTriggerEnter(Collider other)
     {

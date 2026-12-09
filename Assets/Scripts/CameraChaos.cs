@@ -62,6 +62,8 @@ public class CameraChaos : MonoBehaviour
     public bool HasFinished { get; private set; }
 
     private float activateAt;   // 発動する残り時間
+    // 発動する残り時間（陣地のおひっこしが、重ならないように見る）
+    public float ActivateAt { get { return activateAt; } }
     private bool started;
 
     // 動きの今の値と目標

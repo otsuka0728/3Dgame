@@ -68,6 +68,13 @@ public class CpuNavMesh : MonoBehaviour
         Ready = true;
     }
 
+    // 陣地のおひっこしで壁が出たり消えたりしたときに、作り直す（少しずつ作るので止まらない）
+    public void Rebuild()
+    {
+        if (surface == null || surface.navMeshData == null) return;
+        surface.UpdateNavMesh(surface.navMeshData);
+    }
+
     // NavMesh の上のいちばん近い点（見つからなければ元の場所）
     public static Vector3 Snap(Vector3 p, float range = 1.5f)
     {

@@ -40,7 +40,6 @@ public class Bomb : MonoBehaviour
     private Rigidbody rb;
     private Collider myCollider;
     private Animator anim;
-    private Base[] bases;
     private Vector3 target;
     private float targetTimer;
 
@@ -59,7 +58,6 @@ public class Bomb : MonoBehaviour
 
     void Start()
     {
-        bases = FindObjectsByType<Base>(FindObjectsSortMode.None);
         PickNewTarget();
     }
 
@@ -191,8 +189,7 @@ public class Bomb : MonoBehaviour
 
     private bool IsInsideBase(Vector3 p)
     {
-        if (bases == null) return false;
-        foreach (var b in bases)
+        foreach (var b in Base.All)
         {
             Vector3 d = p - b.transform.position;
             if (Mathf.Abs(d.x) < baseExcludeSize.x && Mathf.Abs(d.z) < baseExcludeSize.y) return true;

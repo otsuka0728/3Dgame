@@ -39,14 +39,12 @@ public class GiantTreasureSpawner : MonoBehaviour
     public int SpawnedCount { get; private set; }
 
     private float[] spawnAt;
-    private Base[] bases;
     private MovingWall[] movingWalls;
     private readonly Collider[] hits = new Collider[16];
     private Coroutine announcing;
 
     void Start()
     {
-        bases = FindObjectsByType<Base>(FindObjectsSortMode.None);
         movingWalls = FindObjectsByType<MovingWall>(FindObjectsSortMode.None);
         spawnAt = new float[spawnTimes.Length];
         // 出す時間は 60秒の試合のときの値。試合時間が長いときは、その分だけずらす
@@ -60,6 +58,8 @@ public class GiantTreasureSpawner : MonoBehaviour
         GameManager gm = GameManager.Instance;
         if (gm == null || !gm.isGameActive) return;
         if (SpawnedCount >= spawnAt.Length) return;
+        // 陣地のおひっこしの予告中は、文字が重ならないように少し待つ
+        if (BaseMover.AnyWarning) return;
 
         // 次に出す時間になったら出す（置ける場所がなければ、次のフレームでもう一度さがす）
         if (gm.timer <= spawnAt[SpawnedCount] && Spawn()) SpawnedCount++;
@@ -99,7 +99,7 @@ public class GiantTreasureSpawner : MonoBehaviour
     private bool IsFreeSpot(Vector3 pos)
     {
         // ① 陣地のすぐ近くはだめ
-        foreach (var b in bases)
+        foreach (var b in Base.All)
         {
             Vector3 d = pos - b.transform.position;
             if (Mathf.Abs(d.x) < baseExcludeSize.x && Mathf.Abs(d.z) < baseExcludeSize.y) return false;

@@ -113,6 +113,14 @@ public static class GameSettings
         set { PlayerPrefs.SetInt(KeyTeam, value ? 1 : 0); PlayerPrefs.Save(); }
     }
 
+    // ギミック「陣地のおひっこし」を使うか（はじめは ON）
+    private const string KeyBaseMove = "Settings.BaseMove";
+    public static bool BaseMove
+    {
+        get { return PlayerPrefs.GetInt(KeyBaseMove, 1) == 1; }
+        set { PlayerPrefs.SetInt(KeyBaseMove, value ? 1 : 0); PlayerPrefs.Save(); }
+    }
+
     // 試合時間が 60秒 のときを1として、何倍か（暴れるカメラ・巨大お宝の時間合わせに使う）
     public static float MatchScale { get { return MatchTime / 60f; } }
 

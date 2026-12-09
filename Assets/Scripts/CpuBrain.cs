@@ -74,6 +74,9 @@ public class CpuBrain : MonoBehaviour
     public enum Goal { Idle, Treasure, Giant, Home, Attack, Item }
     public Goal CurrentGoal { get; private set; }
 
+    // 陣地のおひっこしのあとなど、すぐに考え直す
+    public void ThinkSoon() { thinkTimer = 0f; }
+
     private PlayerMove player;
     private Rigidbody rb;
     private Level level;

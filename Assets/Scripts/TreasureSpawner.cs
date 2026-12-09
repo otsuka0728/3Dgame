@@ -43,13 +43,11 @@ public class TreasureSpawner : MonoBehaviour
     public int maxTries = 30;
 
     private float timer;
-    private Base[] bases;
     private MovingWall[] movingWalls;
     private Collider[] overlapResults = new Collider[16];
 
     void Start()
     {
-        bases = FindObjectsByType<Base>(FindObjectsSortMode.None);
         movingWalls = FindObjectsByType<MovingWall>(FindObjectsSortMode.None);
         timer = spawnInterval;
     }
@@ -142,7 +140,7 @@ public class TreasureSpawner : MonoBehaviour
     private bool IsFreeSpot(Vector3 pos)
     {
         // ① 陣地のまわりはだめ
-        foreach (var b in bases)
+        foreach (var b in Base.All)
         {
             Vector3 d = pos - b.transform.position;
             if (Mathf.Abs(d.x) < baseExcludeSize.x && Mathf.Abs(d.z) < baseExcludeSize.y) return false;
