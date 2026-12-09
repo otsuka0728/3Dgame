@@ -28,7 +28,7 @@ public class StageManager : MonoBehaviour
     [Header("テスト用")]
     [Tooltip("ON にすると、下の番号の配置に固定する")]
     public bool fixPattern = false;
-    [Tooltip("固定するときの番号（0 = いちばん上のパターン）")]
+    [Tooltip("固定するときの番号（0=からくり部屋、1=迷路、2=広場、3=柱の森、4=ぐるぐる部屋、5=せり上がり迷路）")]
     public int fixedPatternIndex = 0;
 
     [Header("出す場所")]

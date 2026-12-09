@@ -91,6 +91,15 @@ public class PlayerMove : MonoBehaviour
 
     private float lastBumpTime = -999f;
 
+    [Header("押し飛ばされ（動く障害物）")]
+    [Tooltip("重さ1点ごとに、押し飛ばされにくくなる量（重さ15で約半分）")]
+    public float knockWeightFactor = 0.06f;
+    [Tooltip("押し飛ばされた勢いが弱まる速さ（大きいほどすぐ止まる）")]
+    public float knockDecel = 14f;
+
+    // 動く障害物に押し飛ばされた勢い（入力の動きに足す）。お宝は落とさない
+    private Vector3 knockVelocity;
+
     private Rigidbody rb;
     private Animator anim;
 
@@ -282,6 +291,7 @@ public class PlayerMove : MonoBehaviour
         //↓タイムアップ後は動けないようにする
         if (IsGameActive == false)
         {
+            knockVelocity = Vector3.zero;
             // 横すべりしないように止める（落下だけは残す）
             rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
             if (anim != null) anim.SetBool("isWalking", false);
@@ -296,6 +306,13 @@ public class PlayerMove : MonoBehaviour
         else
         {
             isMoving = MoveTank();
+        }
+
+        // 動く障害物に押し飛ばされた勢いを足して、少しずつ弱める
+        if (knockVelocity.sqrMagnitude > 0.0001f)
+        {
+            rb.linearVelocity += knockVelocity;
+            knockVelocity = Vector3.MoveTowards(knockVelocity, Vector3.zero, knockDecel * Time.fixedDeltaTime);
         }
 
         // --- アニメーションの切り替え処理 ---
@@ -354,6 +371,20 @@ public class PlayerMove : MonoBehaviour
         rb.linearVelocity = movement;
 
         return Mathf.Abs(moveX) > 0.01f || Mathf.Abs(moveZ) > 0.01f;
+    }
+
+    // 動く障害物に押し飛ばされる（回る棒・動く壁・せり上がる壁が呼ぶ）
+    // ・重い人ほど飛ばされにくい（軽い人は遠くまで飛ぶ）
+    // ・お宝は落とさない（落とすのはプレイヤーどうしの体当たりだけ）
+    public void Knockback(Vector3 direction, float power)
+    {
+        if (IsGameActive == false) return;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.0001f) return;
+        float k = 1f / (1f + WeightPoints * knockWeightFactor);
+        Vector3 v = direction.normalized * power * k;
+        // 今の勢いより強いときだけ入れかえる（何度も足して飛びすぎないように）
+        if (v.sqrMagnitude > knockVelocity.sqrMagnitude) knockVelocity = v;
     }
 
     public void AddTreasure(int score)

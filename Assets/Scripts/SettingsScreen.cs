@@ -20,7 +20,7 @@ public class SettingsScreen : MonoBehaviour
     public ChoiceSelector baseMove;
 
     [Tooltip("ステージの名前（StageManager のパターンと同じ順番：0=からくり部屋…）")]
-    public string[] stageNames = { "からくり部屋", "迷路", "広場", "柱の森" };
+    public string[] stageNames = { "からくり部屋", "迷路", "広場", "柱の森", "ぐるぐる部屋", "せり上がり迷路" };
     [Tooltip("音量を何段階で変えるか（10 = 10%ずつ）")]
     public int volumeSteps = 10;
 

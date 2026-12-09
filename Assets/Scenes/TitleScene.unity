@@ -1049,6 +1049,8 @@ MonoBehaviour:
   - "\u8FF7\u8DEF"
   - "\u5E83\u5834"
   - "\u67F1\u306E\u68EE"
+  - "\u3050\u308B\u3050\u308B\u90E8\u5C4B"
+  - "\u305B\u308A\u4E0A\u304C\u308A\u8FF7\u8DEF"
   volumeSteps: 10
 --- !u!1001 &63692912
 PrefabInstance:

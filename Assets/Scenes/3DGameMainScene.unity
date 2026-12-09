@@ -1686,6 +1686,12 @@ MonoBehaviour:
   - displayName: "\u67F1\u306E\u68EE"
     prefab: {fileID: 6359207271928187359, guid: 7b4aa56460987d8428f6b7dd779b190a, type: 3}
     floorColor: {r: 0.82, g: 0.88, b: 1, a: 1}
+  - displayName: "\u3050\u308B\u3050\u308B\u90E8\u5C4B"
+    prefab: {fileID: 7385104207529980818, guid: aa41cf4ee455bc1449da27a3254a17d8, type: 3}
+    floorColor: {r: 1, g: 0.86, b: 0.84, a: 1}
+  - displayName: "\u305B\u308A\u4E0A\u304C\u308A\u8FF7\u8DEF"
+    prefab: {fileID: 774080030864490545, guid: 9d3ac41c34d73e647ad16b069d9f9ea2, type: 3}
+    floorColor: {r: 0.9, g: 0.86, b: 1, a: 1}
   fixPattern: 0
   fixedPatternIndex: 0
   layoutParent: {fileID: 1671885463}
@@ -8295,6 +8301,8 @@ MonoBehaviour:
   bumpPenalty: 3
   bumpCooldown: 1
   bumpMinSpeed: 1
+  knockWeightFactor: 0.06
+  knockDecel: 14
 --- !u!54 &331971186
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -14084,6 +14092,8 @@ MonoBehaviour:
   bumpPenalty: 3
   bumpCooldown: 1
   bumpMinSpeed: 1
+  knockWeightFactor: 0.06
+  knockDecel: 14
 --- !u!114 &532370014
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19234,6 +19244,8 @@ MonoBehaviour:
   bumpPenalty: 3
   bumpCooldown: 1
   bumpMinSpeed: 1
+  knockWeightFactor: 0.06
+  knockDecel: 14
 --- !u!54 &744471480
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -19459,6 +19471,8 @@ MonoBehaviour:
   bumpPenalty: 3
   bumpCooldown: 1
   bumpMinSpeed: 1
+  knockWeightFactor: 0.06
+  knockDecel: 14
 --- !u!54 &750072972
 Rigidbody:
   m_ObjectHideFlags: 0
