@@ -54,6 +54,8 @@ public class JoinScreen : MonoBehaviour
     [Header("① 人数を選ぶ")]
     public ChoiceSelector humanSelector;
     public ChoiceSelector cpuSelector;
+    [Tooltip("「ルール」個人戦／チーム戦（合わせて4人のときだけ選べる）")]
+    public ChoiceSelector modeSelector;
     [Tooltip("「参加をうけつける」ボタン")]
     public Button acceptButton;
     [Tooltip("① のときだけ出す物（説明など）")]
@@ -64,6 +66,8 @@ public class JoinScreen : MonoBehaviour
     [Tooltip("カードの中心どうしの間")]
     public float cardSpacing = 430f;
     public float cardY = -60f;
+    [Tooltip("チーム戦のとき、左右のチームのカードの間に足すすきま")]
+    public float teamGap = 60f;
 
     [Header("下の説明")]
     public TextMeshProUGUI hintText;
@@ -109,6 +113,11 @@ public class JoinScreen : MonoBehaviour
     private int HumanCount { get { return GameSettings.HumanCount; } }
     private int CpuCount { get { return GameSettings.CpuCount; } }
     private int TotalCount { get { return Mathf.Clamp(HumanCount + CpuCount, 1, MatchSetup.MaxPlayers); } }
+    // チーム戦にするか（合わせて4人で、チーム戦を選んでいるとき）
+    private bool TeamMode { get { return TotalCount == MatchSetup.MaxPlayers && GameSettings.TeamBattle; } }
+
+    // チーム戦のときのカードの並び（左チーム 1P・3P｜右チーム 2P・4P）
+    private static readonly int[] TeamColumn = { 0, 2, 1, 3 };
 
     void Awake()
     {
@@ -129,6 +138,12 @@ public class JoinScreen : MonoBehaviour
         if (cpuSelector != null) cpuSelector.onChanged.AddListener(i =>
         {
             GameSettings.CpuCount = i;
+            SetupSelectors();
+            BuildSlots();
+        });
+        if (modeSelector != null) modeSelector.onChanged.AddListener(i =>
+        {
+            if (TotalCount == MatchSetup.MaxPlayers) GameSettings.TeamBattle = i == 1;
             BuildSlots();
         });
         if (acceptButton != null) acceptButton.onClick.AddListener(StartJoin);
@@ -170,6 +185,16 @@ public class JoinScreen : MonoBehaviour
             cpuSelector.SetIndex(Mathf.Clamp(CpuCount, 0, max), false);
             cpuSelector.interactable = phase == Phase.Setup && max > 0;
         }
+        if (modeSelector != null)
+        {
+            // 4人のときだけ「チーム戦」を選べる
+            bool four = TotalCount == MatchSetup.MaxPlayers;
+            modeSelector.options = four ? new[] { "個人戦", "チーム戦" } : new[] { "個人戦" };
+            modeSelector.wrap = false;
+            modeSelector.index = -1; // 必ず表示を書きかえる
+            modeSelector.SetIndex(TeamMode ? 1 : 0, false);
+            modeSelector.interactable = phase == Phase.Setup && four;
+        }
     }
 
     // 枠を作り直す（人の枠 → CPU の枠の順）
@@ -185,9 +210,23 @@ public class JoinScreen : MonoBehaviour
             c.root.gameObject.SetActive(used);
             c.pop = 999f;
             if (!used) continue;
-            c.root.anchoredPosition = new Vector2((i - (slots.Count - 1) * 0.5f) * cardSpacing, cardY);
-            if (c.band != null) c.band.color = MatchSetup.PlayerDarkColors[i];
-            if (c.titleText != null) c.titleText.text = (i + 1) + "P";
+            bool team = TeamMode;
+            float column = team ? TeamColumn[i] : i;
+            float x = (column - (slots.Count - 1) * 0.5f) * cardSpacing;
+            if (team) x += column < 2 ? -teamGap * 0.5f : teamGap * 0.5f; // チームの間を少しあける
+            c.root.anchoredPosition = new Vector2(x, cardY);
+            if (c.band != null) c.band.color = MatchSetup.DarkColorOf(i, team);
+            // カードの本体は、帯の色を暗くした色
+            Transform panel = c.root.Find("Panel");
+            Image panelImage = panel != null ? panel.GetComponent<Image>() : null;
+            if (panelImage != null)
+            {
+                Color d = MatchSetup.DarkColorOf(i, team) * 0.55f;
+                d.a = 0.95f;
+                panelImage.color = d;
+            }
+            if (c.titleText != null)
+                c.titleText.text = (i + 1) + "P" + (team ? "<size=40%> " + MatchSetup.TeamNames[MatchSetup.TeamOf(i)] + "</size>" : "");
         }
         RefreshCards();
     }
@@ -448,7 +487,7 @@ public class JoinScreen : MonoBehaviour
             }
             list.Add(info);
         }
-        MatchSetup.Set(list);
+        MatchSetup.Set(list, TeamMode);
     }
 
     private IEnumerator ShowCount(string text, float seconds)

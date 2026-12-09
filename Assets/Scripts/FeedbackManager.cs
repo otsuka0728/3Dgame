@@ -73,9 +73,9 @@ public class FeedbackManager : MonoBehaviour
         string text = "+" + amount;
         bool many = GameManager.Instance != null && GameManager.Instance.playerCount >= 3;
         int idx = player.playerIndex;
-        if (many && idx >= 0 && idx < MatchSetup.PlayerColors.Length)
+        if (many && idx >= 0 && idx < MatchSetup.MaxPlayers)
         {
-            text = "<size=55%><color=#" + ColorUtility.ToHtmlStringRGB(MatchSetup.PlayerColors[idx]) + ">" + (idx + 1) + "P</color></size>\n" + text;
+            text = "<size=55%><color=#" + ColorUtility.ToHtmlStringRGB(MatchSetup.ColorOf(idx)) + ">" + (idx + 1) + "P</color></size>\n" + text;
         }
         t.Setup(text, isDouble ? popupDoubleColor : popupColor, player.transform, Vector3.up * popupHeight);
     }

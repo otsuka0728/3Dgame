@@ -95,6 +95,14 @@ public static class GameSettings
         set { PlayerPrefs.SetInt(KeyCpus, Mathf.Max(0, value)); PlayerPrefs.Save(); }
     }
 
+    // 4人のときに、チーム戦（2対2）にするか
+    private const string KeyTeam = "Settings.TeamBattle";
+    public static bool TeamBattle
+    {
+        get { return PlayerPrefs.GetInt(KeyTeam, 0) == 1; }
+        set { PlayerPrefs.SetInt(KeyTeam, value ? 1 : 0); PlayerPrefs.Save(); }
+    }
+
     // 試合時間が 60秒 のときを1として、何倍か（暴れるカメラ・巨大お宝の時間合わせに使う）
     public static float MatchScale { get { return MatchTime / 60f; } }
 

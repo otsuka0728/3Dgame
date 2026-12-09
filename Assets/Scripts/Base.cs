@@ -13,8 +13,12 @@ public class Base : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             PlayerMove playerScript = other.GetComponent<PlayerMove>();
-            // 自分の陣地のときだけ持ち帰れる
-            if (playerScript != null && playerScript.playerIndex == ownerIndex)
+            // 自分の陣地のときだけ持ち帰れる（チーム戦なら、味方の陣地でもよい）
+            if (playerScript == null) return;
+            bool mine = GameManager.Instance != null
+                ? GameManager.Instance.IsSameTeam(playerScript.playerIndex, ownerIndex)
+                : playerScript.playerIndex == ownerIndex;
+            if (mine)
             {
                 playerScript.DepositTreasure();
             }

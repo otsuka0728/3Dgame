@@ -3,6 +3,8 @@
 //   → 使わない枠の物は、はじめにかくす（2人のときは、今までどおり対角の 1P と 2P だけ）
 // ・それぞれのプレイヤーに、使う入力機器（キーボード・コントローラー・CPU）を渡す
 // ・3人以上のときは、得点パネルを陣地と同じ角に並べかえる（1P 左下・2P 右上・3P 左上・4P 右下）
+// ・チーム戦（4人）のときは、3P・4P をチームの色（3P 水色・4P ピンク）にして、画面の上にチームの合計を出す
+//   → 足元の輪・陣地の床・旗・明かり・得点パネル。四すみの得点パネルは「所持」だけにして小さくする
 // ※ ほかのスクリプトが Awake/Start で陣地やプレイヤーを探す前に動くよう、いちばん先に動かす
 
 using UnityEngine;
@@ -25,6 +27,10 @@ public class PlayerSlotManager : MonoBehaviour
         public RectTransform hud;
         [Tooltip("得点パネルの「得点」の文字（CPU のときは「CPU」と出す）")]
         public TextMeshProUGUI hudLabel;
+        [Tooltip("チーム戦のときに使うマテリアル（足元の輪・陣地の床。空なら変えない）")]
+        public Material teamMaterial;
+        [Tooltip("teamMaterial に変えるもの（足元の輪・陣地の床）")]
+        public Renderer[] colorRenderers;
     }
 
     [Tooltip("0 = 1P、1 = 2P、2 = 3P、3 = 4P")]
@@ -36,11 +42,20 @@ public class PlayerSlotManager : MonoBehaviour
     [Tooltip("画面の端からのすきま")]
     public Vector2 hudMargin = new Vector2(28f, 14f);
 
+    [Header("チーム戦")]
+    [Tooltip("チームの合計のパネル（0番が左チーム、1番が右チーム）。チーム戦のときだけ出す")]
+    public GameObject[] teamPanels;
+    [Tooltip("チーム戦のとき、四すみの得点パネルの大きさ")]
+    public float teamHudScale = 0.7f;
+
     public int PlayerCount { get; private set; }
+    public bool TeamMode { get; private set; }
 
     void Awake()
     {
         PlayerCount = Mathf.Clamp(MatchSetup.PlayerCount, 1, slots.Length);
+        TeamMode = MatchSetup.TeamMode && PlayerCount == MatchSetup.MaxPlayers;
+        if (teamPanels != null) foreach (var p in teamPanels) SetActive(p, TeamMode);
 
         for (int i = 0; i < slots.Length; i++)
         {
@@ -62,6 +77,7 @@ public class PlayerSlotManager : MonoBehaviour
             }
             if (s.hudLabel != null) s.hudLabel.text = info != null && info.IsCpu ? "CPU" : "得点";
             if (PlayerCount >= 3) PlaceHud(s.hud, i);
+            if (TeamMode) ApplyTeamLook(s, i);
         }
         Debug.Log($"この試合は {PlayerCount}人（{Describe()}）");
     }
@@ -89,6 +105,73 @@ public class PlayerSlotManager : MonoBehaviour
         hud.anchorMax = anchor;
         hud.pivot = anchor;
         hud.anchoredPosition = new Vector2(right ? -hudMargin.x : hudMargin.x, top ? -hudMargin.y : hudMargin.y);
+    }
+
+    // チーム戦の見た目にする（1P・2P はもともとチームの色なので、色はそのまま）
+    private void ApplyTeamLook(SlotObjects s, int index)
+    {
+        Color color = MatchSetup.ColorOf(index, true);
+        Color dark = MatchSetup.DarkColorOf(index, true);
+
+        // 足元の輪・陣地の床
+        if (s.teamMaterial != null && s.colorRenderers != null)
+            foreach (var r in s.colorRenderers) if (r != null) r.sharedMaterial = s.teamMaterial;
+
+        // 陣地の旗は味方（同じ側の 1P・2P）と同じ色の旗にする。明かりはチームの色
+        SlotObjects mate = index >= 2 ? slots[index - 2] : null;
+        if (s.baseDecor != null)
+        {
+            if (mate != null && mate.baseDecor != null)
+            {
+                foreach (var mf in s.baseDecor.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (!mf.name.StartsWith("Banner")) continue;
+                    foreach (var other in mate.baseDecor.GetComponentsInChildren<MeshFilter>(true))
+                        if (other.name == mf.name) { mf.sharedMesh = other.sharedMesh; break; }
+                }
+            }
+            foreach (var light in s.baseDecor.GetComponentsInChildren<Light>(true)) light.color = Color.Lerp(color, Color.white, 0.15f);
+        }
+
+        // 四すみの得点パネル：チームの色にして、「得点」はかくして「所持」だけにする（得点は上のチームのパネルに出る）
+        if (s.hud != null)
+        {
+            SetImageColor(s.hud.Find("Panel"), color);
+            SetImageColor(s.hud.Find("Badge"), dark);
+            CompactHud(s.hud);
+            s.hud.localScale = Vector3.one * teamHudScale;
+        }
+    }
+
+    // 得点の数字をかくして、パネルを短くする（得点より外側にある物を、そのぶん内側へ寄せる）
+    private static void CompactHud(RectTransform hud)
+    {
+        RectTransform score = null, label = null, carry = null;
+        foreach (Transform c in hud)
+        {
+            // 名前は「ScoreText」「ScoreText2」など
+            if (c.name.StartsWith("ScoreText")) score = c as RectTransform;
+            else if (c.name.StartsWith("ScoreLabel")) label = c as RectTransform;
+            else if (c.name.StartsWith("Carry")) carry = c as RectTransform;
+        }
+        if (score == null || carry == null) return;
+        float sx = score.anchoredPosition.x;
+        float gap = Mathf.Abs(carry.anchoredPosition.x - sx);
+        score.gameObject.SetActive(false);
+        if (label != null) label.gameObject.SetActive(false);
+        foreach (Transform c in hud)
+        {
+            RectTransform rt = c as RectTransform;
+            if (rt == null || rt.anchorMin != rt.anchorMax) continue; // 広がる物（影・パネル）はそのまま
+            if (rt.anchoredPosition.x > sx) rt.anchoredPosition -= new Vector2(gap, 0f);
+        }
+        hud.sizeDelta -= new Vector2(gap, 0f);
+    }
+
+    private static void SetImageColor(Transform t, Color c)
+    {
+        UnityEngine.UI.Image img = t != null ? t.GetComponent<UnityEngine.UI.Image>() : null;
+        if (img != null) img.color = c;
     }
 
     private static void SetActive(GameObject go, bool on)

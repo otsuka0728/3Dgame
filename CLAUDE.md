@@ -16,7 +16,8 @@
   - ボタンの見た目と音は MenuButton.cs：選んでいるボタンは大きく（1.14倍）、金色になり、金のふちと ▶ が出る
   - 効果音は MenuSound.cs（`TitleManager` に付いている）。今は仮の音：選択＝コイン（高め）／決定＝得点増／戻る＝得点減／参加＝お宝／カウント＝コイン／開始＝得点増
   - 参加確認画面（JoinScreen.cs）：「スタート」で出る。2段階
-    - ①人数えらび：「あそぶ人数」1・2・4人と「CPU」の数（合わせて最大4人）→「参加をうけつける」。人数は GameSettings に保存
+    - ①人数えらび：「あそぶ人数」1・2・4人と「CPU」の数（合わせて最大4人）、「ルール」個人戦／チーム戦 →「参加をうけつける」。どれも GameSettings に保存
+      - チーム戦は、人と CPU を合わせて4人のときだけ選べる（それ以外は個人戦だけ）。チーム戦のときはカードが 1P・3P｜2P・4P の順に並び、チームの色になる
     - ②参加：選んだ人数ぶんのカードに「ボタンを押して参加」。押した順に 1P・2P…になる
       - キーボードは2人まで分けられる：W A S D Q E で「WASD」の人、矢印キーで「矢印」の人
       - コントローラーは何台でも（右ボタン・Start 以外のボタンで参加）。台数ぶん自動で割り当て
@@ -75,11 +76,19 @@
     - カメラは `GameCamera`（CinemachineCamera、今までと同じ位置・向きで固定）が Main Camera を動かしている
   - ぶつかる：コントローラーの人だけ、自分のコントローラーが0.18秒振動（PlayerMove.AssignedGamepad）
   - 陣地に持ち帰る：金貨が飛び散る（`Assets/Prefabs/Effects/CoinBurst.prefab`。持ち帰った点数で数が増える、8〜36枚）
+- **チーム戦（4人のとき、2対2）**：左チーム＝1P・3P（青系：1P 青・3P 水色）、右チーム＝2P・4P（赤系：2P 赤・4P ピンク）。陣地が同じ側どうし
+  - ルールは GameManager：`TeamMode`・`IsSameTeam()`・`GetTeamScore()`・`GetWinnerTeam()`・`GetTeamMvp()`。得点は1人ずつ持っておき、チームの合計で勝負（同点は引き分け）
+  - お宝は味方の陣地に持ち帰っても得点（Base.cs）。味方どうしでぶつかっても何も落とさない（押し合うだけ。音・揺れもなし）。敵とぶつかったときは今までどおり
+  - 王冠は、勝っているチームでいちばん得点を取った人に出す（チームが同点・味方どうしが同点なら出さない）
+  - 画面：タイマーの左右に「左チーム／右チーム」のパネル（`Canvas/TeamScore_Left・Right`。合計を大きく、その下に1人ずつ小さく）。四すみのパネルは所持だけにして小さくする
+  - 見た目：3P・4P の足元の輪・陣地の床は Base3TeamMaterial（水色）・Base4TeamMaterial（ピンク）、旗は味方と同じ色、明かりもチームの色（PlayerSlotManager.ApplyTeamLook）
+  - リザルト：カードを 1P・3P｜2P・4P に並べ、上にチームの合計。「○○チームの勝ち！」と出して、勝ったチームでいちばんかせいだ人に「MVP」（同点なら持ち帰り1回の最高点が多い人）。負けたチームは暗くなる
+  - ラスト10秒の2倍・巨大お宝・泥沼・暴れるカメラ・爆弾などはそのまま
 - **ローカル対戦（1〜4人）**：1P 青・左下／2P 赤・右上／3P 黄・左上／4P 緑・右下の陣地
   - 2人のときは今までどおり対角の2つ（1P・2P）だけ。3P・4P のプレイヤー・陣地・壁・飾り・得点パネルはかくれる
   - PlayerSlotManager.cs（シーンの `PlayerSlotManager`）が開始前に、人数ぶんだけ出して操作を割り当てる。3人以上なら得点パネルを各陣地の角へ
   - PlayerMove.cs の `playerIndex`（0〜3）と `inputDevice`（Keyboard／KeyboardWASD／KeyboardArrows／Gamepad／Cpu）。コントローラーはあとからつないでもOK、使われていない台を自動で取る
-  - 色は MatchSetup.PlayerColors。陣地のマテリアルは Base3Material（黄）・Base4Material（緑）
+  - 色は MatchSetup.ColorOf()（個人戦は PlayerColors、チーム戦は TeamPlayerColors）。陣地のマテリアルは Base3Material（黄）・Base4Material（緑）
   - エディターでゲームシーンから直接再生したときは、1P キーボード＋2P コントローラーの2人になる
 - **プレイヤー移動**：Rigidbody＋Input System（PlayerInputにも対応）
 - **持ち帰り制**：お宝を拾うと「所持」になり、自分の陣地（Base.cs）に入ると得点になる。スピードも元に戻る

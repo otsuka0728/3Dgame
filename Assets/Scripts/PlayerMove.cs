@@ -482,6 +482,9 @@ public class PlayerMove : MonoBehaviour
         PlayerMove other = collision.gameObject.GetComponent<PlayerMove>();
         if (other == null) return;
 
+        // チーム戦の味方どうしは、押し合うだけ（お宝は落とさない・音も揺れもなし）
+        if (GameManager.Instance != null && GameManager.Instance.IsSameTeam(playerIndex, other.playerIndex)) return;
+
         // そっとふれただけのときは数えない
         if (collision.relativeVelocity.magnitude < bumpMinSpeed) return;
 
