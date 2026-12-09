@@ -4,6 +4,7 @@
 //   BGM・効果音 → SoundManager・MenuSound・Bomb ／ 振動 → FeedbackManager
 //   試合時間 → GameManager ／ ステージ → StageManager
 //   あそぶ人数・CPUの数 → 参加確認画面（JoinScreen）が覚えておく
+//   CPU のつよさ → CpuBrain
 // ※ MonoBehaviour ではないので、シーンに置かなくてよい（どこからでも GameSettings.○○ で読める）
 
 using UnityEngine;
@@ -93,6 +94,15 @@ public static class GameSettings
     {
         get { return Mathf.Clamp(PlayerPrefs.GetInt(KeyCpus, 0), 0, MatchSetup.MaxPlayers - HumanCount); }
         set { PlayerPrefs.SetInt(KeyCpus, Mathf.Max(0, value)); PlayerPrefs.Save(); }
+    }
+
+    // CPU のつよさ（0 = よわい、1 = ふつう、2 = つよい）
+    public static readonly string[] CpuLevelNames = { "よわい", "ふつう", "つよい" };
+    private const string KeyCpuLevel = "Settings.CpuLevel";
+    public static int CpuLevel
+    {
+        get { return Mathf.Clamp(PlayerPrefs.GetInt(KeyCpuLevel, 1), 0, CpuLevelNames.Length - 1); }
+        set { PlayerPrefs.SetInt(KeyCpuLevel, Mathf.Clamp(value, 0, CpuLevelNames.Length - 1)); PlayerPrefs.Save(); }
     }
 
     // 4人のときに、チーム戦（2対2）にするか

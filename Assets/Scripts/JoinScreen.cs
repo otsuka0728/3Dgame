@@ -132,6 +132,8 @@ public class JoinScreen : MonoBehaviour
         {
             GameSettings.HumanCount = GameSettings.HumanCounts[Mathf.Clamp(i, 0, GameSettings.HumanCounts.Length - 1)];
             GameSettings.CpuCount = Mathf.Min(GameSettings.CpuCount, MatchSetup.MaxPlayers - GameSettings.HumanCount);
+            // 1人のときは、残りを CPU にして遊べるように（CPU が0人なら、残り全部を CPU にする）
+            if (GameSettings.HumanCount == 1 && GameSettings.CpuCount == 0) GameSettings.CpuCount = MatchSetup.MaxPlayers - 1;
             SetupSelectors();
             BuildSlots();
         });

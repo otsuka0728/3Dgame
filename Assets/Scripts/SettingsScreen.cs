@@ -1,4 +1,4 @@
-// 「設定」画面：BGM・効果音の音量、振動、フルスクリーン、試合時間、ステージを選ぶ
+// 「設定」画面：BGM・効果音の音量、振動、フルスクリーン、試合時間、ステージ、CPU のつよさを選ぶ
 // ・値を変えたら、すぐ GameSettings に保存する（次に起動したときも残る。ゲーム本編にも反映される）
 // ・ステージを「えらぶ」にしたときだけ、どのステージかを選べる（ランダムのときはうすくなって選べない）
 // ・効果音の音量を変えたら、その大きさで選択音が鳴る（聞いて確かめられる）
@@ -16,6 +16,7 @@ public class SettingsScreen : MonoBehaviour
     public ChoiceSelector matchTime;
     public ChoiceSelector stageMode;
     public ChoiceSelector stageSelect;
+    public ChoiceSelector cpuLevel;
 
     [Tooltip("ステージの名前（StageManager のパターンと同じ順番：0=からくり部屋…）")]
     public string[] stageNames = { "からくり部屋", "迷路", "広場", "柱の森" };
@@ -38,6 +39,7 @@ public class SettingsScreen : MonoBehaviour
         Setup(matchTime, times, true, false);
         Setup(stageMode, new[] { "ランダム", "えらぶ" }, true, false);
         Setup(stageSelect, stageNames, true, false);
+        Setup(cpuLevel, GameSettings.CpuLevelNames, true, false);
 
         // 値が変わったら保存する
         bgmVolume.onChanged.AddListener(i => { if (!loading) GameSettings.BgmVolume = i / (float)volumeSteps; });
@@ -47,6 +49,7 @@ public class SettingsScreen : MonoBehaviour
         matchTime.onChanged.AddListener(i => { if (!loading) GameSettings.MatchTime = GameSettings.MatchTimes[i]; });
         stageMode.onChanged.AddListener(i => { if (!loading) { GameSettings.StageRandom = i == 0; UpdateStageSelect(); } });
         stageSelect.onChanged.AddListener(i => { if (!loading) GameSettings.StageIndex = i; });
+        if (cpuLevel != null) cpuLevel.onChanged.AddListener(i => { if (!loading) GameSettings.CpuLevel = i; });
     }
 
     private static void Setup(ChoiceSelector c, string[] options, bool wrap, bool bar)
@@ -68,6 +71,7 @@ public class SettingsScreen : MonoBehaviour
         Set(matchTime, Mathf.Max(0, System.Array.IndexOf(GameSettings.MatchTimes, GameSettings.MatchTime)));
         Set(stageMode, GameSettings.StageRandom ? 0 : 1);
         Set(stageSelect, Mathf.Clamp(GameSettings.StageIndex, 0, stageNames.Length - 1));
+        Set(cpuLevel, GameSettings.CpuLevel);
         UpdateStageSelect();
         loading = false;
     }

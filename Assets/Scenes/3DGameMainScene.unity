@@ -8239,6 +8239,7 @@ GameObject:
   - component: {fileID: 331971186}
   - component: {fileID: 331971185}
   - component: {fileID: 331971184}
+  - component: {fileID: 331971191}
   m_Layer: 0
   m_Name: Player3
   m_TagString: Player
@@ -8418,6 +8419,59 @@ Transform:
   - {fileID: 528636485}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &331971191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 331971183}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa76bca0c9b73844d9bb5d4bacaad6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CpuBrain
+  levels:
+  - name: "\u3088\u308F\u3044"
+    thinkInterval: 0.7
+    speed: 0.78
+    carryLimit: 18
+    smartReturn: 0
+    attackChance: 0.1
+    attackCooldown: 9
+    bombAvoidRadius: 1
+    mudCost: 1
+    wobble: 25
+    missChoice: 0.5
+  - name: "\u3075\u3064\u3046"
+    thinkInterval: 0.45
+    speed: 0.85
+    carryLimit: 11
+    smartReturn: 0
+    attackChance: 0.2
+    attackCooldown: 7
+    bombAvoidRadius: 1.8
+    mudCost: 3
+    wobble: 12
+    missChoice: 0.3
+  - name: "\u3064\u3088\u3044"
+    thinkInterval: 0.35
+    speed: 0.9
+    carryLimit: 8
+    smartReturn: 1
+    attackChance: 0.3
+    attackCooldown: 5
+    bombAvoidRadius: 2.4
+    mudCost: 5
+    wobble: 5
+    missChoice: 0
+  labelFont: {fileID: 11400000, guid: 78f1ea3c410e8a3408c99d6e97194366, type: 2}
+  labelText: CPU
+  labelHeight: 2.05
+  labelSize: 2.6
+  attackMaxTime: 3.5
+  attackRange: 7
+  cornerReach: 0.35
 --- !u!4 &334541639 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1c4f273c8150a0646964cb4b70f62f86, type: 3}
@@ -13808,6 +13862,7 @@ GameObject:
   - component: {fileID: 532370008}
   - component: {fileID: 532370013}
   - component: {fileID: 532370014}
+  - component: {fileID: 532370015}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -13987,6 +14042,59 @@ MonoBehaviour:
   splashPrefab: {fileID: 3436034511801647999, guid: b42761d627e4bce47b3e3de5d1cea80c, type: 3}
   splashPerSecond: 26
   splashIdlePerSecond: 3
+--- !u!114 &532370015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 532370005}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa76bca0c9b73844d9bb5d4bacaad6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CpuBrain
+  levels:
+  - name: "\u3088\u308F\u3044"
+    thinkInterval: 0.7
+    speed: 0.78
+    carryLimit: 18
+    smartReturn: 0
+    attackChance: 0.1
+    attackCooldown: 9
+    bombAvoidRadius: 1
+    mudCost: 1
+    wobble: 25
+    missChoice: 0.5
+  - name: "\u3075\u3064\u3046"
+    thinkInterval: 0.45
+    speed: 0.85
+    carryLimit: 11
+    smartReturn: 0
+    attackChance: 0.2
+    attackCooldown: 7
+    bombAvoidRadius: 1.8
+    mudCost: 3
+    wobble: 12
+    missChoice: 0.3
+  - name: "\u3064\u3088\u3044"
+    thinkInterval: 0.35
+    speed: 0.9
+    carryLimit: 8
+    smartReturn: 1
+    attackChance: 0.3
+    attackCooldown: 5
+    bombAvoidRadius: 2.4
+    mudCost: 5
+    wobble: 5
+    missChoice: 0
+  labelFont: {fileID: 11400000, guid: 78f1ea3c410e8a3408c99d6e97194366, type: 2}
+  labelText: CPU
+  labelHeight: 2.05
+  labelSize: 2.6
+  attackMaxTime: 3.5
+  attackRange: 7
+  cornerReach: 0.35
 --- !u!1001 &532586138
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18868,6 +18976,7 @@ GameObject:
   - component: {fileID: 744471480}
   - component: {fileID: 744471479}
   - component: {fileID: 744471478}
+  - component: {fileID: 744471485}
   m_Layer: 0
   m_Name: Player4
   m_TagString: Player
@@ -19047,6 +19156,59 @@ Transform:
   - {fileID: 991372014}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &744471485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 744471477}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa76bca0c9b73844d9bb5d4bacaad6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CpuBrain
+  levels:
+  - name: "\u3088\u308F\u3044"
+    thinkInterval: 0.7
+    speed: 0.78
+    carryLimit: 18
+    smartReturn: 0
+    attackChance: 0.1
+    attackCooldown: 9
+    bombAvoidRadius: 1
+    mudCost: 1
+    wobble: 25
+    missChoice: 0.5
+  - name: "\u3075\u3064\u3046"
+    thinkInterval: 0.45
+    speed: 0.85
+    carryLimit: 11
+    smartReturn: 0
+    attackChance: 0.2
+    attackCooldown: 7
+    bombAvoidRadius: 1.8
+    mudCost: 3
+    wobble: 12
+    missChoice: 0.3
+  - name: "\u3064\u3088\u3044"
+    thinkInterval: 0.35
+    speed: 0.9
+    carryLimit: 8
+    smartReturn: 1
+    attackChance: 0.3
+    attackCooldown: 5
+    bombAvoidRadius: 2.4
+    mudCost: 5
+    wobble: 5
+    missChoice: 0
+  labelFont: {fileID: 11400000, guid: 78f1ea3c410e8a3408c99d6e97194366, type: 2}
+  labelText: CPU
+  labelHeight: 2.05
+  labelSize: 2.6
+  attackMaxTime: 3.5
+  attackRange: 7
+  cornerReach: 0.35
 --- !u!1 &750072970
 GameObject:
   m_ObjectHideFlags: 0
@@ -19062,6 +19224,7 @@ GameObject:
   - component: {fileID: 750072972}
   - component: {fileID: 750072971}
   - component: {fileID: 750072977}
+  - component: {fileID: 750072978}
   m_Layer: 0
   m_Name: Player2
   m_TagString: Player
@@ -19241,6 +19404,59 @@ MonoBehaviour:
   splashPrefab: {fileID: 3436034511801647999, guid: b42761d627e4bce47b3e3de5d1cea80c, type: 3}
   splashPerSecond: 26
   splashIdlePerSecond: 3
+--- !u!114 &750072978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750072970}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa76bca0c9b73844d9bb5d4bacaad6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CpuBrain
+  levels:
+  - name: "\u3088\u308F\u3044"
+    thinkInterval: 0.7
+    speed: 0.78
+    carryLimit: 18
+    smartReturn: 0
+    attackChance: 0.1
+    attackCooldown: 9
+    bombAvoidRadius: 1
+    mudCost: 1
+    wobble: 25
+    missChoice: 0.5
+  - name: "\u3075\u3064\u3046"
+    thinkInterval: 0.45
+    speed: 0.85
+    carryLimit: 11
+    smartReturn: 0
+    attackChance: 0.2
+    attackCooldown: 7
+    bombAvoidRadius: 1.8
+    mudCost: 3
+    wobble: 12
+    missChoice: 0.3
+  - name: "\u3064\u3088\u3044"
+    thinkInterval: 0.35
+    speed: 0.9
+    carryLimit: 8
+    smartReturn: 1
+    attackChance: 0.3
+    attackCooldown: 5
+    bombAvoidRadius: 2.4
+    mudCost: 5
+    wobble: 5
+    missChoice: 0
+  labelFont: {fileID: 11400000, guid: 78f1ea3c410e8a3408c99d6e97194366, type: 2}
+  labelText: CPU
+  labelHeight: 2.05
+  labelSize: 2.6
+  attackMaxTime: 3.5
+  attackRange: 7
+  cornerReach: 0.35
 --- !u!1 &761718256
 GameObject:
   m_ObjectHideFlags: 0
@@ -51292,6 +51508,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2137055409}
+  - component: {fileID: 2137055411}
+  - component: {fileID: 2137055410}
   m_Layer: 0
   m_Name: Stage
   m_TagString: Untagged
@@ -51321,6 +51539,53 @@ Transform:
   - {fileID: 341666338}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2137055410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137055408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 445b77bd1a04ac04bb7b5d991c22be9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CpuNavMesh
+  surface: {fileID: 2137055411}
+  mudArea: 3
+  mudShrink: 0.8
+--- !u!114 &2137055411
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137055408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshSurface
+  m_SerializedVersion: 0
+  m_AgentTypeID: 0
+  m_CollectObjects: 2
+  m_Size: {x: 10, y: 10, z: 10}
+  m_Center: {x: 0, y: 2, z: 0}
+  m_LayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_UseGeometry: 1
+  m_DefaultArea: 0
+  m_GenerateLinks: 0
+  m_IgnoreNavMeshAgent: 1
+  m_IgnoreNavMeshObstacle: 1
+  m_OverrideTileSize: 0
+  m_TileSize: 256
+  m_OverrideVoxelSize: 0
+  m_VoxelSize: 0.13333334
+  m_MinRegionArea: 2
+  m_NavMeshData: {fileID: 0}
+  m_BuildHeightMesh: 0
 --- !u!1 &2143097162
 GameObject:
   m_ObjectHideFlags: 0

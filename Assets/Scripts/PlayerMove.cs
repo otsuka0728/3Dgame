@@ -4,7 +4,7 @@
 //   StickDirection : スティック（キー）を倒した方向へ歩く（カメラ基準）
 //   Tank           : 今までのラジコン操作（前後で進む・左右で向きを変える）
 // 対戦（1〜4人）：使う入力機器は PlayerSlotManager が参加確認画面の結果から決める
-//   キーボード全部／WASD だけ／矢印キーだけ／コントローラー（自動で割り当て）／CPU（今は動かない）
+//   キーボード全部／WASD だけ／矢印キーだけ／コントローラー（自動で割り当て）／CPU（CpuBrain が入力を出す）
 // タイマー・得点・勝敗は GameManager が担当する
 
 using UnityEngine;
@@ -24,7 +24,7 @@ public class PlayerMove : MonoBehaviour
         Gamepad,        // コントローラー（PS5など）
         KeyboardWASD,   // キーボードの WASD だけ（キーボードを2人で分けるとき）
         KeyboardArrows, // キーボードの矢印キーだけ（キーボードを2人で分けるとき）
-        Cpu             // CPU（今は動かない。中身はこのあと作る）
+        Cpu             // CPU（入力は CpuBrain が出す。動き方のルールは人と同じ）
     }
 
     [Header("対戦設定")]
@@ -35,7 +35,7 @@ public class PlayerMove : MonoBehaviour
     [Tooltip("コントローラーのとき、どのコントローラーを使うか（deviceId。-1 = まだだれも使っていないものを自動で使う）")]
     public int gamepadId = -1;
 
-    // CPU の枠か（今は入力を受けず、その場に立っている）
+    // CPU の枠か（スティックの入力の代わりに、CpuBrain の入力で動く）
     public bool IsCpu { get { return inputDevice == InputDeviceType.Cpu; } }
 
     // シーンにいるプレイヤー全員（コントローラーを自動で割り当てるときに、ほかの人が使っているかを見る）
@@ -103,6 +103,7 @@ public class PlayerMove : MonoBehaviour
     // このプレイヤーが使っているコントローラー（キーボードの人は null）。ぶつかったときの振動に使う
     public Gamepad AssignedGamepad { get; private set; }
     private Vector2 moveInput;        // 今の入力（-1〜1）
+    private CpuBrain cpuBrain;        // CPU のときの頭
     private float startMoveSpeed;     // 回復アイテム用：最初のスピードを覚えておく
 
     // ゲーム中かどうかは GameManager に聞く
@@ -116,6 +117,7 @@ public class PlayerMove : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         // 子オブジェクト（キャラクター）についているAnimatorを自動で見つけて取得
         anim = GetComponentInChildren<Animator>();
+        cpuBrain = GetComponent<CpuBrain>();
 
         SetupInput();
     }
@@ -266,6 +268,12 @@ public class PlayerMove : MonoBehaviour
     void Update()
     {
         // 入力は毎フレーム Update で読む（キーボードでもスティックでも同じ書き方でOK）
+        if (IsCpu)
+        {
+            // CPU：スティックの代わりに CpuBrain が出した入力を使う（あとは人と同じ動き方）
+            moveInput = cpuBrain != null && cpuBrain.enabled ? cpuBrain.MoveInput : Vector2.zero;
+            return;
+        }
         moveInput = (moveAction != null && hasDevice) ? moveAction.ReadValue<Vector2>() : Vector2.zero;
     }
 

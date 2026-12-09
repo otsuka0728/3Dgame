@@ -74,6 +74,9 @@ public class PlayerSlotManager : MonoBehaviour
                 s.player.playerIndex = i;
                 s.player.inputDevice = ToDevice(info.control);
                 s.player.gamepadId = info.control == MatchSetup.Control.Gamepad ? info.gamepadId : -1;
+                // CPU の枠だけ、CPU の頭を動かす
+                CpuBrain brain = s.player.GetComponent<CpuBrain>();
+                if (brain != null) brain.enabled = info.IsCpu;
             }
             if (s.hudLabel != null) s.hudLabel.text = info != null && info.IsCpu ? "CPU" : "得点";
             if (PlayerCount >= 3) PlaceHud(s.hud, i);
