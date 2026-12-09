@@ -61,11 +61,11 @@ public class TitleScreen : MonoBehaviour
         // 戻る（Esc・コントローラーの右ボタン）
         if (screenTimer >= acceptDelay && Current != Screen.Main && BackPressed())
         {
-            // 参加確認画面のカウント中などは、JoinScreen にまかせる
+            // 参加確認画面：「スタート！」のあとは戻れない。参加をうけつけている間は、人数を選ぶところへ戻る
             if (Current != Screen.Join || joinScreen == null || joinScreen.CanGoBack)
             {
                 MenuSound.Back();
-                Open(Screen.Main);
+                if (Current != Screen.Join || joinScreen == null || !joinScreen.Back()) Open(Screen.Main);
             }
         }
 
@@ -108,7 +108,9 @@ public class TitleScreen : MonoBehaviour
             case Screen.HowTo: return howToFirst;
             case Screen.Settings: return settingsFirst;
             case Screen.Credits: return creditsFirst;
-            default: return null; // 参加確認画面は、ボタンを選ばない（だれが押したかを見る）
+            // 参加確認画面：人数を選んでいる間は人数の行。参加をうけつけている間は何も選ばない（だれが押したかを見る）
+            case Screen.Join: return joinScreen != null ? joinScreen.DefaultSelectable : null;
+            default: return null;
         }
     }
 

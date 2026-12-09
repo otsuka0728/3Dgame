@@ -1,50 +1,83 @@
-// 参加確認画面：「スタート」のあとに出る。2人とも準備OKになったら3秒数えてゲーム開始
-// ・1P はキーボード、2P はコントローラー（ゲーム本編の PlayerMove の設定と同じ）
-//   → キーボードの人は、Esc 以外のどのキーでも参加できる
-//   → コントローラーの人は、右ボタン（戻る）以外のどのボタンでも参加できる
-// ・コントローラーがつながっていない人には「コントローラーをつないでね」と出す（つなぐとすぐ参加できる）
-// ・戻る（Esc・コントローラーの右ボタン）でタイトルに戻る（TitleScreen が見ている）
+// 参加確認画面：「スタート」のあとに出る
+// ① はじめに「あそぶ人数（1人・2人・4人）」と「CPU の数」を選ぶ（合わせて4人まで）→「参加をうけつける」
+// ② 人の枠だけ「ボタンを押して参加」が出る。押した人から順番に 1P・2P… の枠に入る
+//    ・コントローラー：何台でも。右ボタン（戻る）と OPTIONS 以外のボタンで参加
+//    ・キーボード：2人で分けられる。WASD 組（W A S D Q E）と 矢印キー組（↑↓←→）
+//      （キーボードの人が1人だけなら、試合では WASD と矢印キーのどちらでも動ける）
+// ③ 人の枠が全部うまったら 3・2・1・スタート！
+//    全員そろわなくても、参加した人が「スタート」（OPTIONS・スペース・Enter）を押せば、あいている枠を CPU にして始める
+// ・CPU の枠は「CPU」と出るだけ（CPU の中身はこのあと作る）
+// ・戻る（Esc・右ボタン）：② なら ① へ、① ならタイトルへ（タイトルへ戻すのは TitleScreen）
 
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using TMPro;
 
 public class JoinScreen : MonoBehaviour
 {
     [Serializable]
-    public class Slot
+    public class Card
     {
-        [Tooltip("このプレイヤーが使う入力機器（ゲーム本編の PlayerMove と合わせる）")]
-        public PlayerMove.InputDeviceType device = PlayerMove.InputDeviceType.Keyboard;
-        [Tooltip("コントローラーのとき、何番目につないだものか（0 = 1台目）")]
-        public int gamepadNumber = 0;
-
-        [Header("表示")]
-        public TextMeshProUGUI statusText;
-        [Tooltip("使う機器の名前（キーボード／コントローラー）")]
+        [Tooltip("カード全体（準備OKになったら、ぽよんとさせる）")]
+        public RectTransform root;
+        [Tooltip("上の帯（プレイヤーの色にする）")]
+        public Image band;
+        [Tooltip("「1P」など")]
+        public TextMeshProUGUI titleText;
+        [Tooltip("使う機器の名前（キーボード（WASD）・コントローラー・CPU）")]
         public TextMeshProUGUI deviceText;
-        [Tooltip("準備OKになったら、ぽよんとさせる物（カード）")]
-        public RectTransform card;
+        [Tooltip("「ボタンを押して参加」「準備OK！」など")]
+        public TextMeshProUGUI statusText;
         [Tooltip("準備OKのときだけ出す物（チェックの印など）")]
         public GameObject readyMark;
 
-        [NonSerialized] public bool ready;
         [NonSerialized] public float pop = 999f;
     }
 
-    [Header("プレイヤー（0 = 1P、1 = 2P）")]
-    public Slot[] slots = new Slot[2];
+    // 枠の中身
+    private class SlotState
+    {
+        public bool cpu;      // はじめから CPU の枠
+        public bool joined;   // 人が参加した
+        public MatchSetup.Control control;
+        public int gamepadId = -1;
+    }
+
+    private enum Phase { Setup, Join }
+
+    [Header("① 人数を選ぶ")]
+    public ChoiceSelector humanSelector;
+    public ChoiceSelector cpuSelector;
+    [Tooltip("「参加をうけつける」ボタン")]
+    public Button acceptButton;
+    [Tooltip("① のときだけ出す物（説明など）")]
+    public GameObject setupOnly;
+
+    [Header("② 参加のカード（0 = 1P … 3 = 4P）")]
+    public Card[] cards = new Card[MatchSetup.MaxPlayers];
+    [Tooltip("カードの中心どうしの間")]
+    public float cardSpacing = 430f;
+    public float cardY = -60f;
+
+    [Header("下の説明")]
+    public TextMeshProUGUI hintText;
+    [TextArea] public string setupHint = "↑↓ で えらぶ ／ ←→ で 人数を変える ／ 決定で 参加をうけつける";
+    [TextArea] public string joinHint = "参加：コントローラーのボタン ／ キーボード WASD組（W A S D）・矢印キー組（↑↓←→）\n全員そろわなくても始める：OPTIONS・スペース・Enter（あいた枠は CPU）　　もどる：Esc・右ボタン";
 
     [Header("文字")]
     public string waitingMessage = "ボタンを押して参加";
     public string readyMessage = "準備OK！";
-    public string noPadMessage = "コントローラーをつないでね";
+    public string cpuMessage = "CPU";
+    public string previewMessage = "人の枠";
     public Color waitingColor = Color.white;
     public Color readyColor = new Color(1f, 0.85f, 0.25f);
-    public Color noPadColor = new Color(1f, 0.55f, 0.5f);
+    public Color cpuColor = new Color(0.75f, 0.85f, 1f);
 
     [Header("カウント")]
     public TextMeshProUGUI countdownText;
@@ -53,22 +86,60 @@ public class JoinScreen : MonoBehaviour
     [Tooltip("スタートしたときに読み込むシーンの名前")]
     public string gameSceneName = "3DGameMainScene";
 
-    [Tooltip("画面が出てから、参加を受け付けるまでの秒数（「スタート」を押したボタンで参加しないように）")]
+    [Tooltip("② になってから、参加を受け付けるまでの秒数（「参加をうけつける」を押したボタンで参加しないように）")]
     public float acceptDelay = 0.3f;
 
     // カウントの最後（「スタート！」のあと）は戻れない
     public bool CanGoBack { get; private set; } = true;
 
+    // 開いたときに選ぶもの（① のときは人数の行）
+    public Selectable DefaultSelectable { get { return phase == Phase.Setup ? (Selectable)humanSelector : null; } }
+
+    private Phase phase;
+    private readonly List<SlotState> slots = new List<SlotState>();
     private float timer;
     private Coroutine countdown;
+    private bool earlyStart;  // 全員そろう前に始めた（あいている枠は CPU になる）
+    private bool listenersAdded;
+
+    // キーボードの組ごとの参加キー
+    private static readonly Key[] WasdKeys = { Key.W, Key.A, Key.S, Key.D, Key.Q, Key.E };
+    private static readonly Key[] ArrowKeys = { Key.UpArrow, Key.DownArrow, Key.LeftArrow, Key.RightArrow };
+
+    private int HumanCount { get { return GameSettings.HumanCount; } }
+    private int CpuCount { get { return GameSettings.CpuCount; } }
+    private int TotalCount { get { return Mathf.Clamp(HumanCount + CpuCount, 1, MatchSetup.MaxPlayers); } }
+
+    void Awake()
+    {
+        AddListeners();
+    }
+
+    private void AddListeners()
+    {
+        if (listenersAdded) return;
+        listenersAdded = true;
+        if (humanSelector != null) humanSelector.onChanged.AddListener(i =>
+        {
+            GameSettings.HumanCount = GameSettings.HumanCounts[Mathf.Clamp(i, 0, GameSettings.HumanCounts.Length - 1)];
+            GameSettings.CpuCount = Mathf.Min(GameSettings.CpuCount, MatchSetup.MaxPlayers - GameSettings.HumanCount);
+            SetupSelectors();
+            BuildSlots();
+        });
+        if (cpuSelector != null) cpuSelector.onChanged.AddListener(i =>
+        {
+            GameSettings.CpuCount = i;
+            BuildSlots();
+        });
+        if (acceptButton != null) acceptButton.onClick.AddListener(StartJoin);
+    }
 
     void OnEnable()
     {
-        timer = 0f;
+        AddListeners();
         CanGoBack = true;
-        foreach (var s in slots) { s.ready = false; s.pop = 999f; }
         if (countdownText != null) countdownText.gameObject.SetActive(false);
-        RefreshAll();
+        SetPhase(Phase.Setup);
     }
 
     void OnDisable()
@@ -76,123 +147,274 @@ public class JoinScreen : MonoBehaviour
         if (countdown != null) { StopCoroutine(countdown); countdown = null; }
     }
 
+    // ---------------------------------------------------------------- ① 人数を選ぶ
+
+    private void SetupSelectors()
+    {
+        if (humanSelector != null)
+        {
+            string[] h = new string[GameSettings.HumanCounts.Length];
+            for (int i = 0; i < h.Length; i++) h[i] = GameSettings.HumanCounts[i] + "人";
+            humanSelector.options = h;
+            humanSelector.wrap = false;
+            humanSelector.SetIndex(Array.IndexOf(GameSettings.HumanCounts, HumanCount), false);
+        }
+        if (cpuSelector != null)
+        {
+            int max = MatchSetup.MaxPlayers - HumanCount;
+            string[] c = new string[max + 1];
+            for (int i = 0; i <= max; i++) c[i] = i + "人";
+            cpuSelector.options = c;
+            cpuSelector.wrap = false;
+            cpuSelector.index = -1; // 必ず表示を書きかえる
+            cpuSelector.SetIndex(Mathf.Clamp(CpuCount, 0, max), false);
+            cpuSelector.interactable = phase == Phase.Setup && max > 0;
+        }
+    }
+
+    // 枠を作り直す（人の枠 → CPU の枠の順）
+    private void BuildSlots()
+    {
+        slots.Clear();
+        for (int i = 0; i < TotalCount; i++) slots.Add(new SlotState { cpu = i >= HumanCount });
+        for (int i = 0; i < cards.Length; i++)
+        {
+            Card c = cards[i];
+            if (c == null || c.root == null) continue;
+            bool used = i < slots.Count;
+            c.root.gameObject.SetActive(used);
+            c.pop = 999f;
+            if (!used) continue;
+            c.root.anchoredPosition = new Vector2((i - (slots.Count - 1) * 0.5f) * cardSpacing, cardY);
+            if (c.band != null) c.band.color = MatchSetup.PlayerDarkColors[i];
+            if (c.titleText != null) c.titleText.text = (i + 1) + "P";
+        }
+        RefreshCards();
+    }
+
+    // 「参加をうけつける」
+    public void StartJoin()
+    {
+        if (phase != Phase.Setup) return;
+        SetPhase(Phase.Join);
+    }
+
+    private void SetPhase(Phase p)
+    {
+        phase = p;
+        timer = 0f;
+        earlyStart = false;
+        StopCountdown();
+        bool setup = p == Phase.Setup;
+        if (humanSelector != null) humanSelector.interactable = setup;
+        if (acceptButton != null) acceptButton.interactable = setup;
+        if (setupOnly != null) setupOnly.SetActive(setup);
+        SetupSelectors();
+        BuildSlots();
+        if (hintText != null) hintText.text = setup ? setupHint : joinHint;
+        TitleScreen.SelectSilently(setup ? (Selectable)(acceptButton != null ? acceptButton : (Selectable)humanSelector) : null);
+    }
+
+    // 戻る（TitleScreen から呼ぶ）。② のときは ① に戻して true。① のときは false（タイトルへ戻る）
+    public bool Back()
+    {
+        if (phase == Phase.Join)
+        {
+            SetPhase(Phase.Setup);
+            return true;
+        }
+        return false;
+    }
+
+    // ---------------------------------------------------------------- ② 参加
+
     void Update()
     {
         timer += Time.unscaledDeltaTime;
-
-        // コントローラーを抜いたら、その人の準備OKを取り消す
-        foreach (var s in slots)
+        if (phase == Phase.Join)
         {
-            if (s.ready && s.device == PlayerMove.InputDeviceType.Gamepad && GetPad(s) == null)
+            CheckDisconnected();
+            if (timer >= acceptDelay && CanGoBack)
             {
-                s.ready = false;
-                StopCountdown();
+                CheckJoin();
+                CheckEarlyStart();
+                if (countdown == null && AllHumansJoined()) countdown = StartCoroutine(Countdown());
             }
         }
-
-        // 参加ボタンを押した人を、準備OKにする
-        if (timer >= acceptDelay && CanGoBack)
-        {
-            for (int i = 0; i < slots.Length; i++)
-            {
-                Slot s = slots[i];
-                if (s.ready || !JoinPressed(s)) continue;
-                s.ready = true;
-                s.pop = 0f;
-                MenuSound.Join();
-                Debug.Log($"{i + 1}P 準備OK！");
-            }
-            if (AllReady() && countdown == null) countdown = StartCoroutine(Countdown());
-        }
-
-        RefreshAll();
+        RefreshCards();
         AnimateCards();
     }
 
-    // この人が、今「参加」ボタンを押したか
-    //   キーボード：Esc 以外のどのキーでも
-    //   コントローラー：右ボタン（戻る）以外のどのボタンでも
-    private static bool JoinPressed(Slot s)
+    // 参加ボタンを押した機器を、あいている人の枠に入れる
+    private void CheckJoin()
     {
-        if (s.device == PlayerMove.InputDeviceType.Keyboard)
+        Keyboard k = Keyboard.current;
+        if (k != null)
         {
-            Keyboard k = Keyboard.current;
-            return k != null && k.anyKey.wasPressedThisFrame && !k.escapeKey.wasPressedThisFrame;
+            if (AnyPressed(k, WasdKeys)) TryJoin(MatchSetup.Control.KeyboardWASD, -1);
+            if (AnyPressed(k, ArrowKeys)) TryJoin(MatchSetup.Control.KeyboardArrows, -1);
         }
-        Gamepad pad = GetPad(s);
-        if (pad == null) return false;
-        return pad.buttonSouth.wasPressedThisFrame || pad.buttonNorth.wasPressedThisFrame || pad.buttonWest.wasPressedThisFrame
-            || pad.startButton.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame
-            || pad.leftShoulder.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame
-            || pad.leftTrigger.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame
-            || pad.leftStickButton.wasPressedThisFrame || pad.rightStickButton.wasPressedThisFrame
-            || pad.dpad.up.wasPressedThisFrame || pad.dpad.down.wasPressedThisFrame
-            || pad.dpad.left.wasPressedThisFrame || pad.dpad.right.wasPressedThisFrame;
-    }
-
-    private static Gamepad GetPad(Slot s)
-    {
-        return s.gamepadNumber >= 0 && s.gamepadNumber < Gamepad.all.Count ? Gamepad.all[s.gamepadNumber] : null;
-    }
-
-    private bool AllReady()
-    {
-        foreach (var s in slots) if (!s.ready) return false;
-        return slots.Length > 0;
-    }
-
-    private void RefreshAll()
-    {
-        foreach (var s in slots)
+        foreach (Gamepad pad in Gamepad.all)
         {
-            bool needPad = s.device == PlayerMove.InputDeviceType.Gamepad;
-            bool hasPad = !needPad || GetPad(s) != null;
-            if (s.deviceText != null)
+            if (JoinButtonPressed(pad)) TryJoin(MatchSetup.Control.Gamepad, pad.deviceId);
+        }
+    }
+
+    private void TryJoin(MatchSetup.Control control, int padId)
+    {
+        if (FindSlot(control, padId) >= 0) return; // もう参加している
+        for (int i = 0; i < slots.Count; i++)
+        {
+            SlotState s = slots[i];
+            if (s.cpu || s.joined) continue;
+            s.joined = true;
+            s.control = control;
+            s.gamepadId = padId;
+            if (i < cards.Length && cards[i] != null) cards[i].pop = 0f;
+            MenuSound.Join();
+            Debug.Log($"{i + 1}P 準備OK！（{MatchSetup.ControlName(control)}）");
+            return;
+        }
+    }
+
+    private int FindSlot(MatchSetup.Control control, int padId)
+    {
+        for (int i = 0; i < slots.Count; i++)
+        {
+            SlotState s = slots[i];
+            if (!s.joined || s.control != control) continue;
+            if (control != MatchSetup.Control.Gamepad || s.gamepadId == padId) return i;
+        }
+        return -1;
+    }
+
+    // 参加した人が「スタート」を押したら、全員そろっていなくても始める
+    private void CheckEarlyStart()
+    {
+        if (countdown != null || JoinedCount() == 0) return;
+        bool pressed = false;
+        Keyboard k = Keyboard.current;
+        if (k != null)
+        {
+            if (k.spaceKey.wasPressedThisFrame && FindSlot(MatchSetup.Control.KeyboardWASD, -1) >= 0) pressed = true;
+            if ((k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame) && FindSlot(MatchSetup.Control.KeyboardArrows, -1) >= 0) pressed = true;
+        }
+        foreach (Gamepad pad in Gamepad.all)
+        {
+            if (pad.startButton.wasPressedThisFrame && FindSlot(MatchSetup.Control.Gamepad, pad.deviceId) >= 0) pressed = true;
+        }
+        if (!pressed) return;
+        earlyStart = true;
+        countdown = StartCoroutine(Countdown());
+    }
+
+    // コントローラーを抜いたら、その人の参加を取り消す
+    private void CheckDisconnected()
+    {
+        foreach (SlotState s in slots)
+        {
+            if (!s.joined || s.control != MatchSetup.Control.Gamepad) continue;
+            if (InputSystem.GetDeviceById(s.gamepadId) is Gamepad pad && pad.added) continue;
+            s.joined = false;
+            StopCountdown();
+        }
+    }
+
+    private static bool AnyPressed(Keyboard k, Key[] keys)
+    {
+        foreach (Key key in keys) if (k[key].wasPressedThisFrame) return true;
+        return false;
+    }
+
+    // 右ボタン（戻る）と OPTIONS（スタート）以外のボタン
+    private static bool JoinButtonPressed(Gamepad pad)
+    {
+        ButtonControl[] buttons =
+        {
+            pad.buttonSouth, pad.buttonNorth, pad.buttonWest, pad.selectButton,
+            pad.leftShoulder, pad.rightShoulder, pad.leftTrigger, pad.rightTrigger,
+            pad.leftStickButton, pad.rightStickButton,
+            pad.dpad.up, pad.dpad.down, pad.dpad.left, pad.dpad.right
+        };
+        foreach (ButtonControl b in buttons) if (b.wasPressedThisFrame) return true;
+        return false;
+    }
+
+    private int JoinedCount()
+    {
+        int n = 0;
+        foreach (SlotState s in slots) if (s.joined) n++;
+        return n;
+    }
+
+    private bool AllHumansJoined()
+    {
+        bool any = false;
+        foreach (SlotState s in slots)
+        {
+            if (s.cpu) continue;
+            if (!s.joined) return false;
+            any = true;
+        }
+        return any;
+    }
+
+    private void RefreshCards()
+    {
+        for (int i = 0; i < cards.Length && i < slots.Count; i++)
+        {
+            Card c = cards[i];
+            if (c == null) continue;
+            SlotState s = slots[i];
+            bool showAsCpu = s.cpu || (phase == Phase.Join && earlyStart && !s.joined);
+            string device;
+            string status;
+            Color color;
+            if (showAsCpu) { device = "CPU"; status = cpuMessage; color = cpuColor; }
+            else if (s.joined) { device = MatchSetup.ControlName(s.control); status = readyMessage; color = readyColor; }
+            else if (phase == Phase.Setup) { device = ""; status = previewMessage; color = new Color(1f, 1f, 1f, 0.55f); }
+            else
             {
-                s.deviceText.text = needPad ? "コントローラー" : "キーボード";
+                device = "";
+                status = waitingMessage;
+                color = waitingColor;
+                color.a = Mathf.Lerp(0.35f, 1f, 0.5f + 0.5f * Mathf.Cos(Time.unscaledTime * Mathf.PI * 2f * 1.2f)); // 点滅
             }
-            if (s.statusText != null)
-            {
-                if (s.ready) { s.statusText.text = readyMessage; s.statusText.color = readyColor; }
-                else if (!hasPad) { s.statusText.text = noPadMessage; s.statusText.color = noPadColor; }
-                else
-                {
-                    s.statusText.text = waitingMessage;
-                    Color c = waitingColor;
-                    c.a = Mathf.Lerp(0.35f, 1f, 0.5f + 0.5f * Mathf.Cos(Time.unscaledTime * Mathf.PI * 2f * 1.2f)); // 点滅
-                    s.statusText.color = c;
-                }
-            }
-            if (s.readyMark != null && s.readyMark.activeSelf != s.ready) s.readyMark.SetActive(s.ready);
+            if (c.deviceText != null) c.deviceText.text = device;
+            if (c.statusText != null) { c.statusText.text = status; c.statusText.color = color; }
+            bool mark = s.joined && !showAsCpu;
+            if (c.readyMark != null && c.readyMark.activeSelf != mark) c.readyMark.SetActive(mark);
         }
     }
 
     // 準備OKになったカードを、ぽよんとさせる
     private void AnimateCards()
     {
-        foreach (var s in slots)
+        foreach (Card c in cards)
         {
-            if (s.card == null) continue;
+            if (c == null || c.root == null) continue;
             float scale = 1f;
-            if (s.pop < 0.35f)
+            if (c.pop < 0.35f)
             {
-                s.pop += Time.unscaledDeltaTime;
-                float k = Mathf.Clamp01(s.pop / 0.35f);
+                c.pop += Time.unscaledDeltaTime;
+                float k = Mathf.Clamp01(c.pop / 0.35f);
                 scale = 1f + Mathf.Sin(k * Mathf.PI) * 0.12f;
             }
-            s.card.localScale = Vector3.one * scale;
+            c.root.localScale = Vector3.one * scale;
         }
     }
 
     private void StopCountdown()
     {
+        earlyStart = false;
         if (countdown == null) return;
         StopCoroutine(countdown);
         countdown = null;
+        CanGoBack = true;
         if (countdownText != null) countdownText.gameObject.SetActive(false);
     }
 
-    // 3・2・1・スタート！ → ゲームへ
+    // 3・2・1・スタート！ → 枠を決めてゲームへ
     private IEnumerator Countdown()
     {
         if (countdownText != null) countdownText.gameObject.SetActive(true);
@@ -203,8 +425,30 @@ public class JoinScreen : MonoBehaviour
         }
         CanGoBack = false;
         MenuSound.Go();
+        SaveMatchSetup();
         yield return ShowCount(goMessage, 0.6f);
         SceneManager.LoadScene(gameSceneName);
+    }
+
+    // 参加した人・CPU を MatchSetup に入れる（キーボードの人が1人だけなら、キーボード全部を使える）
+    private void SaveMatchSetup()
+    {
+        int keyboards = 0;
+        foreach (SlotState s in slots) if (s.joined && s.control != MatchSetup.Control.Gamepad) keyboards++;
+
+        var list = new List<MatchSetup.Slot>();
+        foreach (SlotState s in slots)
+        {
+            var info = new MatchSetup.Slot { control = MatchSetup.Control.Cpu };
+            if (s.joined)
+            {
+                info.control = s.control;
+                info.gamepadId = s.gamepadId;
+                if (keyboards == 1 && s.control != MatchSetup.Control.Gamepad) info.control = MatchSetup.Control.KeyboardAll;
+            }
+            list.Add(info);
+        }
+        MatchSetup.Set(list);
     }
 
     private IEnumerator ShowCount(string text, float seconds)

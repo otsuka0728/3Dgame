@@ -3,6 +3,7 @@
 // ・タイトルの設定画面（SettingsScreen）で変えて、ゲーム本編の各スクリプトがここを読む
 //   BGM・効果音 → SoundManager・MenuSound・Bomb ／ 振動 → FeedbackManager
 //   試合時間 → GameManager ／ ステージ → StageManager
+//   あそぶ人数・CPUの数 → 参加確認画面（JoinScreen）が覚えておく
 // ※ MonoBehaviour ではないので、シーンに置かなくてよい（どこからでも GameSettings.○○ で読める）
 
 using UnityEngine;
@@ -71,6 +72,27 @@ public static class GameSettings
     {
         get { return Mathf.Max(0, PlayerPrefs.GetInt(KeyStageIndex, 0)); }
         set { PlayerPrefs.SetInt(KeyStageIndex, Mathf.Max(0, value)); PlayerPrefs.Save(); }
+    }
+
+    // 参加確認画面で選んだ「あそぶ人数」（1・2・4人）と「CPU の数」。次に開いたときも同じ値から始める
+    public static readonly int[] HumanCounts = { 1, 2, 4 };
+    private const string KeyHumans = "Settings.Humans";
+    private const string KeyCpus = "Settings.Cpus";
+
+    public static int HumanCount
+    {
+        get
+        {
+            int n = PlayerPrefs.GetInt(KeyHumans, 2);
+            return System.Array.IndexOf(HumanCounts, n) >= 0 ? n : 2;
+        }
+        set { PlayerPrefs.SetInt(KeyHumans, value); PlayerPrefs.Save(); }
+    }
+
+    public static int CpuCount
+    {
+        get { return Mathf.Clamp(PlayerPrefs.GetInt(KeyCpus, 0), 0, MatchSetup.MaxPlayers - HumanCount); }
+        set { PlayerPrefs.SetInt(KeyCpus, Mathf.Max(0, value)); PlayerPrefs.Save(); }
     }
 
     // 試合時間が 60秒 のときを1として、何倍か（暴れるカメラ・巨大お宝の時間合わせに使う）

@@ -3,7 +3,8 @@
 // 操作方法は Inspector の「操作タイプ」で切り替え可能
 //   StickDirection : スティック（キー）を倒した方向へ歩く（カメラ基準）
 //   Tank           : 今までのラジコン操作（前後で進む・左右で向きを変える）
-// 2人対戦：Inspector の「使う入力機器」で、キーボードかコントローラーかを選ぶ
+// 対戦（1〜4人）：使う入力機器は PlayerSlotManager が参加確認画面の結果から決める
+//   キーボード全部／WASD だけ／矢印キーだけ／コントローラー（自動で割り当て）／CPU（今は動かない）
 // タイマー・得点・勝敗は GameManager が担当する
 
 using UnityEngine;
@@ -19,17 +20,26 @@ public class PlayerMove : MonoBehaviour
 
     public enum InputDeviceType
     {
-        Keyboard, // キーボード（WASD・矢印キー）
-        Gamepad   // コントローラー（PS5など）
+        Keyboard,       // キーボード（WASD・矢印キーのどちらでも）
+        Gamepad,        // コントローラー（PS5など）
+        KeyboardWASD,   // キーボードの WASD だけ（キーボードを2人で分けるとき）
+        KeyboardArrows, // キーボードの矢印キーだけ（キーボードを2人で分けるとき）
+        Cpu             // CPU（今は動かない。中身はこのあと作る）
     }
 
     [Header("対戦設定")]
-    [Tooltip("0 = 1P、1 = 2P")]
+    [Tooltip("0 = 1P、1 = 2P、2 = 3P、3 = 4P")]
     public int playerIndex = 0;
-    [Tooltip("このプレイヤーが使う入力機器")]
+    [Tooltip("このプレイヤーが使う入力機器（ふつうは PlayerSlotManager が参加確認画面の結果から決める）")]
     public InputDeviceType inputDevice = InputDeviceType.Keyboard;
-    [Tooltip("コントローラーのとき、何番目につないだものを使うか（0 = 1台目）")]
-    public int gamepadNumber = 0;
+    [Tooltip("コントローラーのとき、どのコントローラーを使うか（deviceId。-1 = まだだれも使っていないものを自動で使う）")]
+    public int gamepadId = -1;
+
+    // CPU の枠か（今は入力を受けず、その場に立っている）
+    public bool IsCpu { get { return inputDevice == InputDeviceType.Cpu; } }
+
+    // シーンにいるプレイヤー全員（コントローラーを自動で割り当てるときに、ほかの人が使っているかを見る）
+    private static readonly System.Collections.Generic.List<PlayerMove> activePlayers = new System.Collections.Generic.List<PlayerMove>();
 
     [Header("操作設定")]
     public ControlType controlType = ControlType.StickDirection;
@@ -87,6 +97,7 @@ public class PlayerMove : MonoBehaviour
     // 入力まわり
     private InputAction moveAction;   // 「Move」アクション（WASD・矢印キー・左スティックがまとめて入っている）
     private InputActionAsset myActions; // このプレイヤー専用の入力設定（コピー）
+    private InputAction keyAction;      // キーボードを2人で分けるときの、WASD だけ／矢印キーだけの移動
     private bool hasDevice = true;    // 入力機器がつながっているか
 
     // このプレイヤーが使っているコントローラー（キーボードの人は null）。ぶつかったときの振動に使う
@@ -106,8 +117,36 @@ public class PlayerMove : MonoBehaviour
         // 子オブジェクト（キャラクター）についているAnimatorを自動で見つけて取得
         anim = GetComponentInChildren<Animator>();
 
+        SetupInput();
+    }
+
+    // 入力のしくみを作る（CPU は入力なし。キーボードを分けるときは WASD だけ／矢印キーだけの移動を作る）
+    private void SetupInput()
+    {
+        if (IsCpu)
+        {
+            moveAction = null;
+            hasDevice = false;
+            return;
+        }
+
+        // キーボードを2人で分けるとき：WASD 組と矢印キー組で、別々の移動を作る
+        if (inputDevice == InputDeviceType.KeyboardWASD || inputDevice == InputDeviceType.KeyboardArrows)
+        {
+            bool wasd = inputDevice == InputDeviceType.KeyboardWASD;
+            keyAction = new InputAction(wasd ? "MoveWASD" : "MoveArrows", InputActionType.Value);
+            keyAction.AddCompositeBinding("2DVector")
+                .With("Up", wasd ? "<Keyboard>/w" : "<Keyboard>/upArrow")
+                .With("Down", wasd ? "<Keyboard>/s" : "<Keyboard>/downArrow")
+                .With("Left", wasd ? "<Keyboard>/a" : "<Keyboard>/leftArrow")
+                .With("Right", wasd ? "<Keyboard>/d" : "<Keyboard>/rightArrow");
+            moveAction = keyAction;
+            hasDevice = Keyboard.current != null;
+            AssignedGamepad = null;
+            return;
+        }
+
         // ① Playerに「Player Input」コンポーネントが付いていれば、そこから「Move」を取る
-        //    （ローカル対戦で、プレイヤーごとにコントローラーを分けるときはこちらを使う）
         PlayerInput playerInput = GetComponent<PlayerInput>();
         if (playerInput != null)
         {
@@ -119,7 +158,6 @@ public class PlayerMove : MonoBehaviour
         {
             myActions = Instantiate(InputSystem.actions);
             moveAction = myActions.FindAction("Player/Move") ?? myActions.FindAction("Move");
-            AssignDevice();
         }
 
         if (moveAction == null)
@@ -130,6 +168,7 @@ public class PlayerMove : MonoBehaviour
 
     void OnEnable()
     {
+        if (!activePlayers.Contains(this)) activePlayers.Add(this);
         moveAction?.Enable();
         // コントローラーを抜き差ししたときに、割り当てをやり直す
         InputSystem.onDeviceChange += OnDeviceChange;
@@ -137,6 +176,7 @@ public class PlayerMove : MonoBehaviour
 
     void OnDisable()
     {
+        activePlayers.Remove(this);
         moveAction?.Disable();
         InputSystem.onDeviceChange -= OnDeviceChange;
     }
@@ -144,9 +184,10 @@ public class PlayerMove : MonoBehaviour
     void OnDestroy()
     {
         if (myActions != null) Destroy(myActions);
+        if (keyAction != null) keyAction.Dispose();
     }
 
-    // このプレイヤーが使う入力機器を決める
+    // このプレイヤーが使う入力機器を決める（コントローラーは、まだだれも使っていないものを自動で割り当てる）
     private void AssignDevice()
     {
         if (myActions == null) return;
@@ -156,9 +197,9 @@ public class PlayerMove : MonoBehaviour
         {
             device = Keyboard.current;
         }
-        else if (gamepadNumber < Gamepad.all.Count)
+        else if (inputDevice == InputDeviceType.Gamepad)
         {
-            device = Gamepad.all[gamepadNumber];
+            device = ChooseGamepad();
         }
 
         hasDevice = device != null;
@@ -174,6 +215,36 @@ public class PlayerMove : MonoBehaviour
         }
     }
 
+    // このプレイヤーのコントローラーを選ぶ
+    //   ① 参加確認画面でボタンを押したコントローラー（gamepadId）がつながっていれば、それ
+    //   ② 今使っているコントローラーがまだつながっていれば、そのまま
+    //   ③ どちらもなければ、ほかの人が使っていない（予約もしていない）コントローラー
+    private Gamepad ChooseGamepad()
+    {
+        if (gamepadId >= 0)
+        {
+            Gamepad mine = InputSystem.GetDeviceById(gamepadId) as Gamepad;
+            if (mine != null && mine.added) return mine;
+        }
+        if (AssignedGamepad != null && AssignedGamepad.added && !UsedByOther(AssignedGamepad)) return AssignedGamepad;
+        foreach (Gamepad pad in Gamepad.all)
+        {
+            if (!UsedByOther(pad)) return pad;
+        }
+        return null;
+    }
+
+    private bool UsedByOther(Gamepad pad)
+    {
+        foreach (PlayerMove p in activePlayers)
+        {
+            if (p == this || p == null || p.inputDevice != InputDeviceType.Gamepad) continue;
+            if (p.AssignedGamepad == pad) return true;
+            if (p.gamepadId >= 0 && p.gamepadId == pad.deviceId) return true;
+        }
+        return false;
+    }
+
     private void OnDeviceChange(InputDevice device, InputDeviceChange change)
     {
         if (change == InputDeviceChange.Added || change == InputDeviceChange.Removed)
@@ -184,6 +255,8 @@ public class PlayerMove : MonoBehaviour
 
     void Start()
     {
+        // コントローラーの割り当ては、全員がそろってから（ほかの人が使うコントローラーと重ならないように）
+        AssignDevice();
         startMoveSpeed = moveSpeed;
 
         //ゲーム開始時に、最初の所持数(0)を画面に表示する

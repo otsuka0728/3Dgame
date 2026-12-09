@@ -69,7 +69,15 @@ public class FeedbackManager : MonoBehaviour
         bool isDouble = GameManager.Instance != null && GameManager.Instance.IsDoubleTime;
         FloatingText t = Instantiate(popupTemplate, popupTemplate.transform.parent);
         t.gameObject.SetActive(true);
-        t.Setup("+" + amount, isDouble ? popupDoubleColor : popupColor, player.transform, Vector3.up * popupHeight);
+        // 3人以上のときは、だれが拾ったか分かるように「3P」をその人の色で小さく出す
+        string text = "+" + amount;
+        bool many = GameManager.Instance != null && GameManager.Instance.playerCount >= 3;
+        int idx = player.playerIndex;
+        if (many && idx >= 0 && idx < MatchSetup.PlayerColors.Length)
+        {
+            text = "<size=55%><color=#" + ColorUtility.ToHtmlStringRGB(MatchSetup.PlayerColors[idx]) + ">" + (idx + 1) + "P</color></size>\n" + text;
+        }
+        t.Setup(text, isDouble ? popupDoubleColor : popupColor, player.transform, Vector3.up * popupHeight);
     }
 
     // ぶつかったとき：画面を少し揺らして、その人のコントローラーを振動させる

@@ -12,7 +12,7 @@ public class GameManager : MonoBehaviour
     // どこからでも GameManager.Instance で呼べるようにする
     public static GameManager Instance { get; private set; }
 
-    [Header("UI設定（配列の0番が1P、1番が2P）")]
+    [Header("UI設定（配列の0番が1P、1番が2P、2番が3P、3番が4P）")]
     public TextMeshProUGUI[] carryTexts; // 「1P 所持：○」
     public TextMeshProUGUI[] scoreTexts; // 「1P 得点：○」
     public TextMeshProUGUI timerText;
@@ -31,7 +31,10 @@ public class GameManager : MonoBehaviour
     public string timerFormat = "Time{0:F1}";
 
     [Header("ゲーム設定")]
+    [Tooltip("この試合の人数（useMatchSetup が ON なら、参加確認画面で決めた人数になる）")]
     public int playerCount = 2;
+    [Tooltip("ON なら、人数を参加確認画面の結果（MatchSetup）から決める")]
+    public bool useMatchSetup = true;
     public float timer = 60.0f;
     [Tooltip("ON なら、試合時間をタイトルの設定（GameSettings.MatchTime）から決める")]
     public bool useSettingsMatchTime = true;
@@ -68,6 +71,7 @@ public class GameManager : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        if (useMatchSetup) playerCount = Mathf.Clamp(MatchSetup.PlayerCount, 1, MatchSetup.MaxPlayers);
         if (useSettingsMatchTime) timer = GameSettings.MatchTime;
         MatchLength = timer;
         scores = new int[playerCount];
@@ -146,7 +150,10 @@ public class GameManager : MonoBehaviour
     // 今1位の人の番号（0=1P）。同点（0点どうしも）なら -1
     public int GetLeaderIndex()
     {
-        return GetWinnerIndex();
+        int leader = GetWinnerIndex();
+        // 1人で遊んでいて、まだ0点のときも出さない
+        if (leader >= 0 && scores[leader] <= 0) return -1;
+        return leader;
     }
 
     // いちばん得点が多い人を探す（同点なら引き分け）
